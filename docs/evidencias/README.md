@@ -12,6 +12,7 @@ Capturas pedidas en el numeral 10 del enunciado. Todas tomadas contra los servic
 | `06_verificacion_y_login.png` | `POST /api/auth/verificar` (200) y `POST /api/auth/login` (200 con token) |
 | `07_ingreso_google.png` | Pantalla de Google y la página `/api/auth/oauth/resultado` con el código |
 | `08_ingreso_facebook.png` | Igual con Facebook |
+| [`08_ingreso_facebook_sin_correo.jpg`](08_ingreso_facebook_sin_correo.jpg) | Facebook sin correo: el servicio desplegado responde con el error controlado `sin_correo` (la cuenta autorizó el permiso, pero Facebook no entregó un correo confirmado) |
 | `09_personas.png` | Una operación de personas (p. ej. crear, 201) |
 | `10_telefonos.png` | Una operación de teléfonos |
 | `11_redes_sociales.png` | Una operación de redes sociales |
