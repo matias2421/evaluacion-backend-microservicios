@@ -319,4 +319,4 @@ Los tres servicios responden los errores con el mismo formato, desde un manejado
 - [x] Scripts SQL con datos ficticios (`parametrization/`).
 - [x] Colección de Postman (`postman/`) apuntando a los servicios desplegados.
 - [ ] Capturas en [`docs/evidencias/`](docs/evidencias/) (lista en ese README).
-- [ ] `docs/reporte_ejemplo.pdf` generado por el sistema desplegado.
+- [x] [`docs/reporte_ejemplo.pdf`](docs/reporte_ejemplo.pdf) generado por el sistema desplegado.
