@@ -116,6 +116,18 @@ class AuthController {
   /** Siempre redirige a APP_REDIRECT_URL: con ?codigo= si salió bien o con
    *  ?error=&mensaje= si no. El JWT nunca viaja en la URL. */
   callbackOAuth = (proveedor) => async (req, res) => {
+    // Un navegador puede pedir la página por adelantado (prefetch/prerender).
+    // Esa petición no debe gastar el state, que es de un solo uso.
+    const proposito = req.get('sec-purpose') || req.get('purpose') || '';
+    if (/prefetch|prerender/i.test(proposito)) {
+      console.warn(`[OAuth ${proveedor}] callback ignorado (${proposito}): no se consume el state`);
+      return res.status(204).end();
+    }
+
+    const { code, state, error } = req.query;
+    console.log(`[OAuth ${proveedor}] callback recibido: code=${code ? 'sí' : 'no'} ` +
+      `state=${state ? 'sí' : 'no'} error=${error || 'no'}`);
+
     const destino = new URL(APP_REDIRECT_URL);
     destino.searchParams.set('proveedor', proveedor);
     try {
@@ -123,7 +135,11 @@ class AuthController {
       destino.searchParams.set('codigo', codigo);
     } catch (err) {
       const conocido = err instanceof ErrorHttp;
-      if (!conocido) console.error('[OAuth] Error inesperado:', err);
+      if (conocido) {
+        console.warn(`[OAuth ${proveedor}] ingreso no completado: ${err.motivo || 'proveedor'} - ${err.message}`);
+      } else {
+        console.error('[OAuth] Error inesperado:', err);
+      }
       destino.searchParams.set('error', err.motivo || (conocido ? 'proveedor' : 'interno'));
       destino.searchParams.set(
         'mensaje',
