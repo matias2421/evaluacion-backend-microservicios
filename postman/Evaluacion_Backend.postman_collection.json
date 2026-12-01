@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Evaluación Backend - Microservicios (autenticación, gestión, reportes)",
-    "description": "Colección para los tres microservicios desplegados.\n\n1. En Variables, cambie AUTH_URL, GESTION_URL y REPORTES_URL por las direcciones públicas (sin \"/\" final).\n2. Ponga su correo en CORREO. Ejecute la carpeta 1 en orden: tras \"Registro\", copie el código del correo en CODIGO_VERIFICACION.\n3. \"Login\" guarda el JWT en TOKEN; todas las peticiones protegidas lo envían como Authorization: Bearer {{TOKEN}}.\n4. Las carpetas 3 a 7 crean, consultan y borran sus propios datos de prueba (casos correctos y de error).\n\nFormato de error en los tres servicios: { \"error\": \"mensaje\", \"detalles\": [] }",
+    "description": "Colección para los tres microservicios desplegados.\n\n1. AUTH_URL, GESTION_URL y REPORTES_URL ya apuntan a los servicios desplegados en Render. Ponga su correo en CORREO y su contraseña en PASSWORD.\n2. Ponga su correo en CORREO. Ejecute la carpeta 1 en orden: tras \"Registro\", copie el código del correo en CODIGO_VERIFICACION.\n3. \"Login\" guarda el JWT en TOKEN; todas las peticiones protegidas lo envían como Authorization: Bearer {{TOKEN}}.\n4. Las carpetas 3 a 7 crean, consultan y borran sus propios datos de prueba (casos correctos y de error).\n\nFormato de error en los tres servicios: { \"error\": \"mensaje\", \"detalles\": [] }",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -17,17 +17,17 @@
   "variable": [
     {
       "key": "AUTH_URL",
-      "value": "https://srv-autenticacion-xxxx.onrender.com",
+      "value": "https://matias2421-srv-autenticacion.onrender.com",
       "type": "string"
     },
     {
       "key": "GESTION_URL",
-      "value": "https://srv-gestion-xxxx.onrender.com",
+      "value": "https://matias2421-srv-gestion.onrender.com",
       "type": "string"
     },
     {
       "key": "REPORTES_URL",
-      "value": "https://srv-reportes-xxxx.onrender.com",
+      "value": "https://matias2421-srv-reportes.onrender.com",
       "type": "string"
     },
     {

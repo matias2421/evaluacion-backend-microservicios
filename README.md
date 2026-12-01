@@ -27,11 +27,13 @@ flowchart LR
   rep -- "HTTPS + el mismo JWT<br/>GET /api/usuarios/completo" --> gest
 ```
 
-| Microservicio | Rama | Puerto local | Datos | Dirección pública |
+| Microservicio | Rama | Puerto local | Datos | Dirección pública (Render) |
 |---|---|---|---|---|
-| Autenticación | `srv-autenticacion` | 3001 | Esquema `authentication` | _completar tras desplegar_ |
-| Gestión de personal | `srv-gestion` | 3000 | Esquema `personal_management` | _completar tras desplegar_ |
-| Reportes | `srv-reportes` | 3002 | Sin base propia (pide los datos a gestión por HTTPS) | _completar tras desplegar_ |
+| Autenticación | `srv-autenticacion` | 3001 | Esquema `authentication` | https://matias2421-srv-autenticacion.onrender.com |
+| Gestión de personal | `srv-gestion` | 3000 | Esquema `personal_management` | https://matias2421-srv-gestion.onrender.com |
+| Reportes | `srv-reportes` | 3002 | Sin base propia (pide los datos a gestión por HTTPS) | https://matias2421-srv-reportes.onrender.com |
+
+Los tres corren en Render (plan gratuito, región Virginia) y se despliegan solos con cada `git push` a su rama. La base es PostgreSQL en Supabase (región Ohio), por el *Session pooler*. Como son instancias gratuitas, la primera petición tras 15 minutos sin uso puede tardar cerca de un minuto.
 
 - Los tres comparten `JWT_SECRET`: autenticación firma el token (HS256) y los otros dos lo verifican por sí mismos (401 si falta, es falso o venció).
 - Ningún servicio consulta las tablas de otro. Reportes reenvía el token del usuario a gestión.
@@ -123,7 +125,7 @@ Los valores reales van en `.env` (local, ignorado por git) o en el panel de la p
 3. **Account → API Keys:** copie la *Public Key* y la *Private Key*.
 4. **Account → Security:** active **"Allow EmailJS API for non-browser applications"**. Viene desactivada y, sin ella, EmailJS rechaza el envío desde el backend con un 403.
 
-El correo lo envía siempre el backend (`@emailjs/nodejs`); la app nunca ve el código. Si el envío falla, el registro igual responde 201 con `"correoEnviado": false` y la persona puede pedir el reenvío. El plan gratuito permite 200 envíos al mes.
+El correo lo envía siempre el backend (`@emailjs/nodejs` **5.x**: EmailJS rechaza las versiones 2.x con el error 418 *"This SDK version is unsupported"*); la app nunca ve el código. Si el envío falla, el registro igual responde 201 con `"correoEnviado": false` y la persona puede pedir el reenvío. El plan gratuito permite 200 envíos al mes.
 
 ## Configuración de Google y Facebook
 
@@ -155,8 +157,8 @@ Las direcciones de retorno se arman con `PUBLIC_URL`:
 Un *Web Service* por microservicio:
 
 1. **New → Web Service** → conecte el repositorio → **Branch:** la rama del servicio (`srv-gestion`, `srv-autenticacion` o `srv-reportes`).
-2. **Runtime:** Node · **Build Command:** `npm install` · **Start Command:** `npm start` · **Instance type:** Free.
-3. **Environment:** cargue las variables del `.env.example` de ese servicio con sus propios valores.
+2. **Language:** Node (Render propone Docker porque `main` no tiene `package.json`) · **Build Command:** `npm install` · **Start Command:** `npm start` · **Instance type:** Free ($0; Render propone el de $7) · **Advanced → Health Check Path:** `/`.
+3. **Environment → Add from .env:** pegue las variables del `.env.example` de ese servicio con sus propios valores (sin `PORT`, que lo pone Render).
 4. Orden sugerido:
    1. `srv-gestion` → anote su dirección.
    2. `srv-reportes` con `GESTION_URL` = dirección de gestión.
@@ -303,16 +305,18 @@ Los tres servicios responden los errores con el mismo formato, desde un manejado
 
 [`postman/Evaluacion_Backend.postman_collection.json`](postman/Evaluacion_Backend.postman_collection.json): 52 peticiones en 8 carpetas, con casos correctos y de error, y pruebas automáticas del código HTTP y del formato de error.
 
-1. Importe la colección y, en **Variables**, ponga las direcciones desplegadas en `AUTH_URL`, `GESTION_URL` y `REPORTES_URL`, y su correo en `CORREO`.
+1. Importe la colección. `AUTH_URL`, `GESTION_URL` y `REPORTES_URL` ya apuntan a los servicios desplegados en Render; en **Variables**, ponga su correo en `CORREO` y su contraseña en `PASSWORD`.
 2. Ejecute la carpeta 1 en orden. Tras "Registro", copie el código del correo en `CODIGO_VERIFICACION`. "Login" guarda el JWT en `TOKEN`.
 3. Las carpetas 3 a 7 crean, consultan y borran sus propios datos de prueba.
 
 ## Entregables
 
-- [ ] Repositorio con las ramas `main`, `srv-autenticacion`, `srv-gestion` y `srv-reportes`, y commits progresivos.
-- [ ] Los tres servicios desplegados y sus direcciones en la tabla de arquitectura.
+- [x] Repositorio público con las ramas `main`, `srv-autenticacion`, `srv-gestion` y `srv-reportes`, y commits progresivos.
+- [x] Los tres servicios desplegados en Render y sus direcciones en la tabla de arquitectura.
+- [x] Registro, verificación por correo (EmailJS), inicio de sesión, CRUD y reporte probados contra el despliegue.
+- [ ] Ingreso con Google y con Facebook configurado y probado en el despliegue.
 - [ ] Cuenta de prueba verificada enviada al instructor **por un medio privado** (no se escribe en el repositorio).
 - [x] Scripts SQL con datos ficticios (`parametrization/`).
-- [x] Colección de Postman (`postman/`); falta apuntarla a las direcciones desplegadas.
+- [x] Colección de Postman (`postman/`) apuntando a los servicios desplegados.
 - [ ] Capturas en [`docs/evidencias/`](docs/evidencias/) (lista en ese README).
 - [ ] `docs/reporte_ejemplo.pdf` generado por el sistema desplegado.
