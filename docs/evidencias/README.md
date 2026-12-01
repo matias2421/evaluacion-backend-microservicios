@@ -7,6 +7,7 @@ Capturas pedidas en el numeral 10 del enunciado. Todas tomadas contra los servic
 | `01_despliegue_autenticacion.png` | Panel de Render/Vercel con el servicio, su rama `srv-autenticacion` y `GET /` respondiendo |
 | `02_despliegue_gestion.png` | Igual para `srv-gestion` |
 | `03_despliegue_reportes.png` | Igual para `srv-reportes` |
+| [`01_despliegue_autenticacion.jpg`](01_despliegue_autenticacion.jpg), [`02_despliegue_gestion.jpg`](02_despliegue_gestion.jpg), [`03_despliegue_reportes.jpg`](03_despliegue_reportes.jpg) | Panel de Render de cada servicio: Node, plan Free, repositorio y rama, commit desplegado, estado *Live* y dirección pública |
 | `04_registro.png` | `POST /api/auth/registro` con 201 y `"correoEnviado": true` |
 | `05_correo_recibido.png` | El correo de verificación en la bandeja de entrada |
 | `06_verificacion_y_login.png` | `POST /api/auth/verificar` (200) y `POST /api/auth/login` (200 con token) |
