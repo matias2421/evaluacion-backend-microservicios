@@ -51,10 +51,13 @@ class OAuthService {
 
     const identidad = await proveedor.obtenerIdentidad(code);
     if (!identidad.correo) {
+      const motivo = identidad.permisoCorreo === 'granted'
+        ? 'Su cuenta no tiene un correo confirmado como contacto principal.'
+        : 'No se autorizó compartir el correo.';
       throw new ErrorOAuth(
         400,
         'sin_correo',
-        `${proveedor.etiqueta} no entregó un correo electrónico. ` +
+        `${proveedor.etiqueta} no entregó un correo electrónico. ${motivo} ` +
           'Autorice el permiso de correo o ingrese con otro método.'
       );
     }

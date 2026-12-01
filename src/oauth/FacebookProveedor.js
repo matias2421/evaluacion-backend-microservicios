@@ -17,6 +17,9 @@ class FacebookProveedor extends ProveedorOAuth {
       redirect_uri: this.redirectUri,
       response_type: 'code',
       scope: 'email,public_profile',
+      // Si la persona negó antes el correo, Facebook no lo vuelve a pedir
+      // a menos que la app lo solicite de nuevo de forma explícita.
+      auth_type: 'rerequest',
       state,
     }).toString();
     return url.toString();
@@ -34,18 +37,45 @@ class FacebookProveedor extends ProveedorOAuth {
     return datos.access_token;
   }
 
-  pedirPerfil(accessToken) {
-    const url = new URL(`https://graph.facebook.com/${this.versionGraph}/me`);
+  /** URL de la Graph API firmada con appsecret_proof (prueba de que la
+   *  petición la hace el servidor que tiene el secreto) */
+  urlGraph(ruta, accessToken, parametros = {}) {
+    const url = new URL(`https://graph.facebook.com/${this.versionGraph}${ruta}`);
     url.search = new URLSearchParams({
-      fields: 'id,name,email',
+      ...parametros,
       access_token: accessToken,
-      // Prueba de que la petición la hace el servidor que tiene el secreto
       appsecret_proof: crypto
         .createHmac('sha256', this.clientSecret)
         .update(accessToken)
         .digest('hex'),
     }).toString();
-    return this.pedirJSON(url);
+    return url;
+  }
+
+  pedirPerfil(accessToken) {
+    return this.pedirJSON(this.urlGraph('/me', accessToken, { fields: 'id,name,email' }));
+  }
+
+  /** Estado del permiso email: 'granted', 'declined' o 'desconocido' */
+  async estadoPermisoCorreo(accessToken) {
+    try {
+      const { data = [] } = await this.pedirJSON(this.urlGraph('/me/permissions', accessToken));
+      return data.find((p) => p.permission === 'email')?.status || 'no_solicitado';
+    } catch {
+      return 'desconocido';
+    }
+  }
+
+  /** Si falta el correo, averigua por qué (permiso negado o cuenta sin
+   *  correo confirmado) para dar un mensaje claro */
+  async obtenerIdentidad(code) {
+    const accessToken = await this.intercambiarCodigo(code);
+    const identidad = this.adaptarPerfil(await this.pedirPerfil(accessToken));
+    if (!identidad.correo) {
+      identidad.permisoCorreo = await this.estadoPermisoCorreo(accessToken);
+      console.warn(`[OAuth facebook] perfil sin correo; permiso email: ${identidad.permisoCorreo}`);
+    }
+    return identidad;
   }
 
   /** { id, name, email? } -> identidad común. email falta si la persona
