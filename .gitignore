@@ -1,0 +1,14 @@
+# Rama main: solo documentación, SQL, Postman y evidencias.
+# Las carpetas srv-* son worktrees de sus propias ramas (ver README).
+/srv-*/
+
+# Por si acaso: nunca subir credenciales ni dependencias
+.env
+.env.*
+!.env.example
+node_modules/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
