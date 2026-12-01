@@ -150,6 +150,13 @@ Las direcciones de retorno se arman con `PUBLIC_URL`:
 3. **Configuración de la app → Básica:** copie el identificador y la clave secreta a `FACEBOOK_APP_ID` y `FACEBOOK_APP_SECRET`.
 4. En modo desarrollo solo pueden ingresar las cuentas con un rol en la app (agréguelas en **Roles de la app**).
 
+**Estado en el despliegue y cómo probarlo:**
+
+- **Google** (proyecto *Microservicio*, cliente `microservicio-web`): está en modo *Prueba*, así que solo entran los **usuarios de prueba** de *Google Auth Platform → Público*. Para que el instructor ingrese con su cuenta, se agrega su Gmail ahí.
+- **Facebook** (app *Backend Microservicios SENA*): está en modo desarrollo. Publicarla exige política de privacidad, URL de eliminación de datos y **verificación del negocio**, así que para la revisión el instructor se agrega como **Evaluador** en *Roles de la app → Roles* y acepta la invitación.
+- Si la cuenta de Facebook no comparte un correo confirmado, el ingreso termina con el error controlado `sin_correo` y el mensaje dice si el permiso fue negado o si la cuenta no tiene correo (se consulta `/me/permissions`). La app vuelve a pedir el correo con `auth_type=rerequest`.
+- Facebook puede llamar al callback varias veces seguidas con el mismo `code` y `state`: las repeticiones reciben el resultado de la primera, sin gastar otra vez el `state`.
+
 **Cómo se prueba sin la app:** abra `{PUBLIC_URL}/api/auth/google` en el navegador. Al volver, la página `/api/auth/oauth/resultado` muestra el código de un solo uso y un botón para cambiarlo por el JWT (o use `POST /api/auth/oauth/token`).
 
 ## Despliegue en Render
@@ -314,7 +321,8 @@ Los tres servicios responden los errores con el mismo formato, desde un manejado
 - [x] Repositorio público con las ramas `main`, `srv-autenticacion`, `srv-gestion` y `srv-reportes`, y commits progresivos.
 - [x] Los tres servicios desplegados en Render y sus direcciones en la tabla de arquitectura.
 - [x] Registro, verificación por correo (EmailJS), inicio de sesión, CRUD y reporte probados contra el despliegue.
-- [ ] Ingreso con Google y con Facebook configurado y probado en el despliegue.
+- [x] Ingreso con Google probado en el despliegue (vincula la identidad a la cuenta existente).
+- [ ] Ingreso con Facebook completo en el despliegue (configurado y probado hasta la lectura del perfil y el caso sin correo; falta una cuenta que entregue correo).
 - [ ] Cuenta de prueba verificada enviada al instructor **por un medio privado** (no se escribe en el repositorio).
 - [x] Scripts SQL con datos ficticios (`parametrization/`).
 - [x] Colección de Postman (`postman/`) apuntando a los servicios desplegados.
