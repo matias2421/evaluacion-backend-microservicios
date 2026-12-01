@@ -184,8 +184,11 @@ class AuthService {
   // ------------------------------------------------------------------- login
   async login({ correo, password }) {
     const r = await sql`
-      SELECT id, correo, nombre, password_hash, verificado, estado, fecha_creacion
-      FROM authentication.cuenta WHERE correo = ${correo}
+      SELECT c.id, c.correo, c.nombre, c.password_hash, c.verificado, c.estado,
+             c.fecha_creacion,
+             ARRAY(SELECT io.proveedor::text FROM authentication.identidad_oauth io
+                   WHERE io.cuenta_id = c.id ORDER BY io.proveedor) AS proveedores
+      FROM authentication.cuenta c WHERE c.correo = ${correo}
     `;
     const fila = r.rows[0];
 

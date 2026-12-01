@@ -83,8 +83,11 @@ class OAuthService {
     }
 
     const c = await sql`
-      SELECT id, correo, nombre, password_hash, verificado, estado, fecha_creacion
-      FROM authentication.cuenta WHERE id = ${r.rows[0].cuenta_id}
+      SELECT c.id, c.correo, c.nombre, c.password_hash, c.verificado, c.estado,
+             c.fecha_creacion,
+             ARRAY(SELECT io.proveedor::text FROM authentication.identidad_oauth io
+                   WHERE io.cuenta_id = c.id ORDER BY io.proveedor) AS proveedores
+      FROM authentication.cuenta c WHERE c.id = ${r.rows[0].cuenta_id}
     `;
     if (c.rowCount === 0 || !c.rows[0].estado) {
       throw new ErrorHttp(401, 'La cuenta no está disponible');
