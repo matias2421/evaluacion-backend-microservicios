@@ -12,6 +12,21 @@ const {
 const { ErrorHttp } = require('../utils/errores');
 const { escaparHtml, paginaHtml } = require('../utils/html');
 
+// Facebook puede llamar al callback varias veces seguidas con el mismo
+// code y state. Las repeticiones esperan el resultado de la primera y
+// reciben la misma redirección, en vez de chocar con el state ya usado.
+// La base sigue siendo la fuente de verdad: esto solo evita duplicados
+// casi simultáneos en una misma instancia.
+const VENTANA_REPETIDOS_MS = 60 * 1000;
+const callbacksEnCurso = new Map(); // "proveedor:state" -> { promesa, expira }
+
+function limpiarCallbacksVencidos() {
+  const ahora = Date.now();
+  for (const [clave, { expira }] of callbacksEnCurso) {
+    if (expira < ahora) callbacksEnCurso.delete(clave);
+  }
+}
+
 /**
  * Controlador de autenticación: solo HTTP (leer la petición, validar la
  * entrada, llamar al service y armar la respuesta). Sin SQL.
@@ -128,10 +143,25 @@ class AuthController {
     console.log(`[OAuth ${proveedor}] callback recibido: code=${code ? 'sí' : 'no'} ` +
       `state=${state ? 'sí' : 'no'} error=${error || 'no'}`);
 
+    limpiarCallbacksVencidos();
+    const clave = typeof state === 'string' ? `${proveedor}:${state}:${code || error || ''}` : null;
+    const repetido = clave && callbacksEnCurso.get(clave);
+    if (repetido) {
+      console.log(`[OAuth ${proveedor}] callback repetido: se reutiliza el resultado del primero`);
+      return res.redirect(302, await repetido.promesa);
+    }
+
+    const promesa = this.#resolverCallback(proveedor, req.query);
+    if (clave) callbacksEnCurso.set(clave, { promesa, expira: Date.now() + VENTANA_REPETIDOS_MS });
+    res.redirect(302, await promesa);
+  };
+
+  /** Completa el flujo y devuelve la URL de APP_REDIRECT_URL (nunca lanza) */
+  async #resolverCallback(proveedor, query) {
     const destino = new URL(APP_REDIRECT_URL);
     destino.searchParams.set('proveedor', proveedor);
     try {
-      const codigo = await this.oauthService.completar(proveedor, req.query);
+      const codigo = await this.oauthService.completar(proveedor, query);
       destino.searchParams.set('codigo', codigo);
     } catch (err) {
       const conocido = err instanceof ErrorHttp;
@@ -146,8 +176,8 @@ class AuthController {
         conocido ? err.message : 'No se pudo completar el ingreso. Intente de nuevo.'
       );
     }
-    res.redirect(302, destino.toString());
-  };
+    return destino.toString();
+  }
 
   oauthToken = async (req, res, next) => {
     try {
