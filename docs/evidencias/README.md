@@ -19,5 +19,8 @@ Capturas pedidas en el numeral 10 del enunciado. Todas tomadas contra los servic
 | `12_perfiles_sociales.png` | Una operación de perfiles sociales |
 | `13_errores_controlados.png` | Ejemplos de 400, 401, 403, 404 y 409 con el formato `{ error, detalles }` |
 | `14_reporte_descargado.png` | `GET /api/reportes/personas` con 200 y el PDF abierto |
+| [`14_reporte_pdf.png`](14_reporte_pdf.png) | Primera página del PDF generado por el servicio desplegado ([`docs/reporte_ejemplo.pdf`](../reporte_ejemplo.pdf)) |
 
-El PDF generado por el sistema desplegado va en `docs/reporte_ejemplo.pdf`.
+## Registro de pruebas contra el despliegue
+
+[`pruebas_postman_render.txt`](pruebas_postman_render.txt): las 46 peticiones automatizables de la colección de Postman ejecutadas contra los tres servicios en Render, con fecha, método, dirección, código obtenido y código esperado. Cubre la salud de los servicios, el ingreso por correo (409, 400, 401, 200), el perfil, una operación de cada recurso (personas, teléfonos, redes y perfiles sociales), los errores controlados (400, 401, 404, 409) y la descarga del PDF. No incluye tokens ni contraseñas.

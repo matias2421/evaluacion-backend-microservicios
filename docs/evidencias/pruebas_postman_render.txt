@@ -1,0 +1,52 @@
+Pruebas automáticas de la colección de Postman contra los servicios desplegados en Render
+Fecha: 2026-12-01 13:13:41 (hora de Colombia)
+Servicios: https://matias2421-srv-autenticacion.onrender.com | https://matias2421-srv-gestion.onrender.com | https://matias2421-srv-reportes.onrender.com
+La sesión se obtiene con la petición Login de la colección (no se imprimen tokens ni contraseñas).
+
+OK  2026-12-01T18:13:42.705Z  GET    https://matias2421-srv-autenticacion.onrender.com/  -> 200 (esperado 200)  | 0. Salud de los servicios > Autenticación activo
+OK  2026-12-01T18:14:00.247Z  GET    https://matias2421-srv-gestion.onrender.com/  -> 200 (esperado 200)  | 0. Salud de los servicios > Gestión activo
+OK  2026-12-01T18:14:17.803Z  GET    https://matias2421-srv-reportes.onrender.com/  -> 200 (esperado 200)  | 0. Salud de los servicios > Reportes activo
+OK  2026-12-01T18:14:18.348Z  POST   https://matias2421-srv-autenticacion.onrender.com/api/auth/registro  -> 409 (esperado 409)  | 1. Autenticación por correo > Registro - correo repetido (409)
+OK  2026-12-01T18:14:18.460Z  POST   https://matias2421-srv-autenticacion.onrender.com/api/auth/registro  -> 400 (esperado 400)  | 1. Autenticación por correo > Registro - datos inválidos (400)
+OK  2026-12-01T18:14:18.597Z  POST   https://matias2421-srv-autenticacion.onrender.com/api/auth/verificar  -> 400 (esperado 400)  | 1. Autenticación por correo > Verificar - código errado (400)
+OK  2026-12-01T18:14:18.719Z  POST   https://matias2421-srv-autenticacion.onrender.com/api/auth/reenviar-verificacion  -> 200 (esperado 200)  | 1. Autenticación por correo > Reenviar verificación
+OK  2026-12-01T18:14:19.099Z  POST   https://matias2421-srv-autenticacion.onrender.com/api/auth/login  -> 401 (esperado 401)  | 1. Autenticación por correo > Login - clave errada (401)
+OK  2026-12-01T18:14:19.498Z  POST   https://matias2421-srv-autenticacion.onrender.com/api/auth/login  -> 200 (esperado 200)  | 1. Autenticación por correo > Login (guarda TOKEN)
+OK  2026-12-01T18:14:19.629Z  GET    https://matias2421-srv-autenticacion.onrender.com/api/auth/perfil  -> 200 (esperado 200)  | 1. Autenticación por correo > Perfil
+OK  2026-12-01T18:14:19.732Z  GET    https://matias2421-srv-autenticacion.onrender.com/api/auth/perfil  -> 401 (esperado 401)  | 1. Autenticación por correo > Perfil - sin token (401)
+OK  2026-12-01T18:14:19.916Z  POST   https://matias2421-srv-autenticacion.onrender.com/api/auth/oauth/token  -> 401 (esperado 401)  | 2. Autenticación con Google y Facebook > Canjear código OAuth - inválido o usado (401)
+OK  2026-12-01T18:14:20.227Z  GET    https://matias2421-srv-gestion.onrender.com/api/usuarios  -> 401 (esperado 401)  | 3. Personas > Listar personas - sin token (401)
+OK  2026-12-01T18:14:20.388Z  POST   https://matias2421-srv-gestion.onrender.com/api/usuarios  -> 201 (esperado 201)  | 3. Personas > Crear persona (guarda personaId)
+OK  2026-12-01T18:14:20.570Z  POST   https://matias2421-srv-gestion.onrender.com/api/usuarios  -> 400 (esperado 400)  | 3. Personas > Crear persona - inválida (400)
+OK  2026-12-01T18:14:20.692Z  GET    https://matias2421-srv-gestion.onrender.com/api/usuarios  -> 200 (esperado 200)  | 3. Personas > Listar personas activas
+OK  2026-12-01T18:14:20.940Z  GET    https://matias2421-srv-gestion.onrender.com/api/usuarios/8  -> 200 (esperado 200)  | 3. Personas > Obtener persona con teléfonos y perfiles
+OK  2026-12-01T18:14:21.118Z  PUT    https://matias2421-srv-gestion.onrender.com/api/usuarios/8  -> 200 (esperado 200)  | 3. Personas > Actualizar persona
+OK  2026-12-01T18:14:21.238Z  GET    https://matias2421-srv-gestion.onrender.com/api/usuarios/999999  -> 404 (esperado 404)  | 3. Personas > Obtener persona - inexistente (404)
+OK  2026-12-01T18:14:21.343Z  GET    https://matias2421-srv-gestion.onrender.com/api/usuarios/abc  -> 400 (esperado 400)  | 3. Personas > Obtener persona - id inválido (400)
+OK  2026-12-01T18:14:21.574Z  GET    https://matias2421-srv-gestion.onrender.com/api/usuarios/completo  -> 200 (esperado 200)  | 3. Personas > Personas con detalle (lo usa reportes)
+OK  2026-12-01T18:14:21.717Z  POST   https://matias2421-srv-gestion.onrender.com/api/telefonos  -> 201 (esperado 201)  | 4. Teléfonos > Crear teléfono (guarda telefonoId)
+OK  2026-12-01T18:14:21.827Z  POST   https://matias2421-srv-gestion.onrender.com/api/telefonos  -> 400 (esperado 400)  | 4. Teléfonos > Crear teléfono - tipo y número inválidos (400)
+OK  2026-12-01T18:14:21.950Z  POST   https://matias2421-srv-gestion.onrender.com/api/telefonos  -> 400 (esperado 400)  | 4. Teléfonos > Crear teléfono - persona inexistente (400)
+OK  2026-12-01T18:14:22.071Z  GET    https://matias2421-srv-gestion.onrender.com/api/telefonos  -> 200 (esperado 200)  | 4. Teléfonos > Listar teléfonos
+OK  2026-12-01T18:14:22.244Z  GET    https://matias2421-srv-gestion.onrender.com/api/telefonos/usuario/8  -> 200 (esperado 200)  | 4. Teléfonos > Teléfonos de una persona
+OK  2026-12-01T18:14:22.395Z  PUT    https://matias2421-srv-gestion.onrender.com/api/telefonos/10  -> 200 (esperado 200)  | 4. Teléfonos > Actualizar teléfono
+OK  2026-12-01T18:14:22.528Z  DELETE https://matias2421-srv-gestion.onrender.com/api/telefonos/10  -> 200 (esperado 200)  | 4. Teléfonos > Eliminar teléfono
+OK  2026-12-01T18:14:22.661Z  DELETE https://matias2421-srv-gestion.onrender.com/api/telefonos/10  -> 404 (esperado 404)  | 4. Teléfonos > Eliminar teléfono - inexistente (404)
+OK  2026-12-01T18:14:22.809Z  POST   https://matias2421-srv-gestion.onrender.com/api/redes-sociales  -> 201 (esperado 201)  | 5. Redes sociales y perfiles > Crear red social (guarda redSocialId)
+OK  2026-12-01T18:14:22.933Z  POST   https://matias2421-srv-gestion.onrender.com/api/redes-sociales  -> 409 (esperado 409)  | 5. Redes sociales y perfiles > Crear red social - nombre repetido (409)
+OK  2026-12-01T18:14:23.037Z  POST   https://matias2421-srv-gestion.onrender.com/api/redes-sociales  -> 400 (esperado 400)  | 5. Redes sociales y perfiles > Crear red social - url sin http (400)
+OK  2026-12-01T18:14:23.156Z  GET    https://matias2421-srv-gestion.onrender.com/api/redes-sociales  -> 200 (esperado 200)  | 5. Redes sociales y perfiles > Listar redes sociales
+OK  2026-12-01T18:14:23.306Z  PUT    https://matias2421-srv-gestion.onrender.com/api/redes-sociales/12  -> 200 (esperado 200)  | 5. Redes sociales y perfiles > Actualizar red social
+OK  2026-12-01T18:14:23.486Z  POST   https://matias2421-srv-gestion.onrender.com/api/perfiles-sociales  -> 201 (esperado 201)  | 5. Redes sociales y perfiles > Crear perfil social
+OK  2026-12-01T18:14:23.641Z  POST   https://matias2421-srv-gestion.onrender.com/api/perfiles-sociales  -> 409 (esperado 409)  | 5. Redes sociales y perfiles > Crear perfil social - duplicado (409)
+OK  2026-12-01T18:14:23.763Z  GET    https://matias2421-srv-gestion.onrender.com/api/perfiles-sociales  -> 200 (esperado 200)  | 5. Redes sociales y perfiles > Listar perfiles sociales
+OK  2026-12-01T18:14:23.905Z  GET    https://matias2421-srv-gestion.onrender.com/api/perfiles-sociales/usuario/8  -> 200 (esperado 200)  | 5. Redes sociales y perfiles > Perfiles de una persona
+OK  2026-12-01T18:14:24.104Z  PUT    https://matias2421-srv-gestion.onrender.com/api/perfiles-sociales/12/8  -> 200 (esperado 200)  | 5. Redes sociales y perfiles > Actualizar perfil social
+OK  2026-12-01T18:14:24.242Z  DELETE https://matias2421-srv-gestion.onrender.com/api/redes-sociales/12  -> 409 (esperado 409)  | 5. Redes sociales y perfiles > Eliminar red social con perfiles (409)
+OK  2026-12-01T18:14:25.622Z  GET    https://matias2421-srv-reportes.onrender.com/api/reportes/personas  -> 200 (esperado 200)  | 6. Reportes > Reporte PDF de personas
+OK  2026-12-01T18:14:25.865Z  GET    https://matias2421-srv-reportes.onrender.com/api/reportes/personas  -> 401 (esperado 401)  | 6. Reportes > Reporte PDF - sin token (401)
+OK  2026-12-01T18:14:25.980Z  DELETE https://matias2421-srv-gestion.onrender.com/api/perfiles-sociales/12/8  -> 200 (esperado 200)  | 7. Limpieza > Eliminar perfil social
+OK  2026-12-01T18:14:26.136Z  DELETE https://matias2421-srv-gestion.onrender.com/api/redes-sociales/12  -> 200 (esperado 200)  | 7. Limpieza > Eliminar red social
+OK  2026-12-01T18:14:26.259Z  DELETE https://matias2421-srv-gestion.onrender.com/api/usuarios/8  -> 200 (esperado 200)  | 7. Limpieza > Eliminar persona (borrado lógico)
+OK  2026-12-01T18:14:26.382Z  GET    https://matias2421-srv-gestion.onrender.com/api/usuarios/8  -> 404 (esperado 404)  | 7. Limpieza > Obtener persona eliminada (404)
+Colección verificada contra Render (6 omitidas: correo real, código real u OAuth)
