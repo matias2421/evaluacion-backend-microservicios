@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Gestión de personal",
-    "slug": "App_Movil_Personal_Management",
+    "slug": "gestion-personal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
