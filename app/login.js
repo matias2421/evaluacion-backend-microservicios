@@ -1,0 +1,117 @@
+// Pantalla de ingreso por correo.
+//
+// El servicio de autenticación responde 401 cuando el correo no existe o la
+// clave es errada (el mismo mensaje en los dos casos, para no revelar si la
+// cuenta existe) y 403 cuando la cuenta todavía no está verificada.
+
+import { useState } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSesion } from '../src/auth/SesionContext';
+import { AvisoError, Boton, Campo } from '../src/ui/componentes';
+import { colores, espacio } from '../src/ui/tema';
+
+export default function Login() {
+  const { iniciarSesion } = useSesion();
+
+  const [correo, setCorreo] = useState('');
+  const [password, setPassword] = useState('');
+  const [entrando, setEntrando] = useState(false);
+  const [error, setError] = useState(null);
+
+  const entrar = async () => {
+    setError(null);
+
+    if (!correo.trim() || !password) {
+      setError({ message: 'Escriba su correo y su contraseña.', detalles: [] });
+      return;
+    }
+
+    setEntrando(true);
+    try {
+      await iniciarSesion(correo, password);
+      // El portero se encarga de llevarnos a las pestañas.
+    } catch (fallo) {
+      setError(fallo);
+    } finally {
+      setEntrando(false);
+    }
+  };
+
+  return (
+    <SafeAreaView style={estilos.pantalla}>
+      <KeyboardAvoidingView
+        style={estilos.pantalla}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <ScrollView contentContainerStyle={estilos.contenido}>
+          <View style={estilos.encabezado}>
+            <Text style={estilos.titulo}>Gestión de personal</Text>
+            <Text style={estilos.subtitulo}>
+              Ingrese con la cuenta que verificó por correo
+            </Text>
+          </View>
+
+          <AvisoError error={error} />
+
+          <Campo
+            etiqueta="Correo"
+            value={correo}
+            onChangeText={setCorreo}
+            placeholder="persona@ejemplo.com"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="email-address"
+            inputMode="email"
+          />
+
+          <Campo
+            etiqueta="Contraseña"
+            value={password}
+            onChangeText={setPassword}
+            placeholder="••••••••"
+            secureTextEntry
+            autoCapitalize="none"
+            onSubmitEditing={entrar}
+            returnKeyType="go"
+          />
+
+          <Boton titulo="Entrar" onPress={entrar} cargando={entrando} />
+
+          <Text style={estilos.pie}>
+            El servidor usa un plan gratuito: si lleva rato sin uso, el primer
+            ingreso puede tardar cerca de un minuto en responder.
+          </Text>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const estilos = StyleSheet.create({
+  pantalla: { flex: 1, backgroundColor: colores.fondo },
+  contenido: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: espacio.lg,
+    maxWidth: 520,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  encabezado: { marginBottom: espacio.lg, gap: espacio.xs },
+  titulo: { fontSize: 26, fontWeight: '700', color: colores.principal },
+  subtitulo: { color: colores.textoSuave },
+  pie: {
+    marginTop: espacio.lg,
+    color: colores.textoSuave,
+    fontSize: 12,
+    textAlign: 'center',
+  },
+});
