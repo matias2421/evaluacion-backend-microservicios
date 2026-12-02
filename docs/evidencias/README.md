@@ -13,6 +13,8 @@ muestre la dirección real del servicio desplegado.
 |---|---|
 | [`01_despliegue_autenticacion.jpg`](01_despliegue_autenticacion.jpg), [`02_despliegue_gestion.jpg`](02_despliegue_gestion.jpg), [`03_despliegue_reportes.jpg`](03_despliegue_reportes.jpg) | Panel de Render de cada servicio: Node, plan Free, repositorio y rama, commit desplegado, estado *Live* y dirección pública |
 | [`04_registro.jpg`](04_registro.jpg) | `POST /api/auth/registro` → **201 Created** con `"correoEnviado": true` y la cuenta creada como no verificada |
+| [`05_correo_recibido.jpg`](05_correo_recibido.jpg) | El correo de verificación recibido en la bandeja del destinatario, con el código y el enlace de verificación |
+| [`05b_destinatario.jpg`](05b_destinatario.jpg) | El mismo correo con los detalles desplegados: `para: autoprime.atalier@gmail.com`, es decir, llegó a la dirección que se registró |
 | [`06a_verificacion.jpg`](06a_verificacion.jpg) | `POST /api/auth/verificar` con el código recibido → **200 OK**, *"Cuenta verificada. Ya puede iniciar sesión."* |
 | [`06b_login.jpg`](06b_login.jpg) | `POST /api/auth/login` → **200 OK** con el JWT (tapado), `tipo: Bearer`, `expiraEn: 1h` y la cuenta ya verificada |
 | [`08_ingreso_facebook_sin_correo.jpg`](08_ingreso_facebook_sin_correo.jpg) | Facebook sin correo: el servicio desplegado responde con el error controlado `sin_correo` (la cuenta autorizó el permiso, pero Facebook no entregó un correo confirmado) |
@@ -31,7 +33,6 @@ muestre la dirección real del servicio desplegado.
 
 | Archivo | Qué debe mostrar | Por qué falta |
 |---|---|---|
-| `05_correo_recibido.jpg` | El correo de verificación en la bandeja del destinatario | La plantilla de EmailJS está enviando a una dirección fija en vez de a `{{to_email}}`; hay que corregirla y repetir el registro |
 | `07_ingreso_google.jpg` | Pantalla de Google y la página `/api/auth/oauth/resultado` con el código | Requiere iniciar sesión con la cuenta de Google personal |
 
 ## Registro de pruebas contra el despliegue
