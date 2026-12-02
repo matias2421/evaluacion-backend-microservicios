@@ -14,16 +14,18 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { direccionDeRetorno } from '../src/auth/oauth';
 import { useSesion } from '../src/auth/SesionContext';
 import { AvisoError, Boton, Campo } from '../src/ui/componentes';
 import { colores, espacio } from '../src/ui/tema';
 
 export default function Login() {
-  const { iniciarSesion } = useSesion();
+  const { iniciarSesion, iniciarSesionConProveedor } = useSesion();
 
   const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
   const [entrando, setEntrando] = useState(false);
+  const [entrandoCon, setEntrandoCon] = useState(null);
   const [error, setError] = useState(null);
 
   const entrar = async () => {
@@ -42,6 +44,21 @@ export default function Login() {
       setError(fallo);
     } finally {
       setEntrando(false);
+    }
+  };
+
+  /** Ingreso con Google o Facebook: abre el navegador y espera la vuelta. */
+  const entrarCon = async (proveedor) => {
+    setError(null);
+    setEntrandoCon(proveedor);
+    try {
+      await iniciarSesionConProveedor(proveedor);
+      // Si devuelve null es que se cerró el navegador sin terminar: no hay
+      // nada que avisar.
+    } catch (fallo) {
+      setError(fallo);
+    } finally {
+      setEntrandoCon(null);
     }
   };
 
@@ -85,6 +102,38 @@ export default function Login() {
 
           <Boton titulo="Entrar" onPress={entrar} cargando={entrando} />
 
+          <View style={estilos.separador}>
+            <View style={estilos.linea} />
+            <Text style={estilos.separadorTexto}>o</Text>
+            <View style={estilos.linea} />
+          </View>
+
+          <Boton
+            titulo="Entrar con Google"
+            variante="secundario"
+            onPress={() => entrarCon('google')}
+            cargando={entrandoCon === 'google'}
+            deshabilitado={Boolean(entrandoCon)}
+          />
+
+          <View style={estilos.separacionBotones} />
+
+          <Boton
+            titulo="Entrar con Facebook"
+            variante="secundario"
+            onPress={() => entrarCon('facebook')}
+            cargando={entrandoCon === 'facebook'}
+            deshabilitado={Boolean(entrandoCon)}
+          />
+
+          {__DEV__ ? (
+            <Text style={estilos.nota}>
+              Para que el ingreso con Google o Facebook vuelva a esta app,
+              APP_REDIRECT_URL debe valer exactamente:{'\n'}
+              {direccionDeRetorno()}
+            </Text>
+          ) : null}
+
           <Text style={estilos.pie}>
             El servidor usa un plan gratuito: si lleva rato sin uso, el primer
             ingreso puede tardar cerca de un minuto en responder.
@@ -112,6 +161,21 @@ const estilos = StyleSheet.create({
     marginTop: espacio.lg,
     color: colores.textoSuave,
     fontSize: 12,
+    textAlign: 'center',
+  },
+  separador: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: espacio.sm,
+    marginVertical: espacio.md,
+  },
+  linea: { flex: 1, height: 1, backgroundColor: colores.borde },
+  separadorTexto: { color: colores.textoSuave, fontSize: 13 },
+  separacionBotones: { height: espacio.sm },
+  nota: {
+    marginTop: espacio.md,
+    color: colores.textoSuave,
+    fontSize: 11,
     textAlign: 'center',
   },
 });

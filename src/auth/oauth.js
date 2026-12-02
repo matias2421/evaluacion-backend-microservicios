@@ -1,0 +1,71 @@
+// Ingreso con Google o Facebook (OAuth 2.0).
+//
+// Cómo funciona, de principio a fin:
+//
+//   1. La app abre el navegador en {AUTH_URL}/api/auth/{proveedor}.
+//   2. El servicio redirige al proveedor; el usuario entra allí.
+//   3. El proveedor vuelve al callback del servicio, que crea un código de un
+//      solo uso (vence en 5 minutos) y redirige a APP_REDIRECT_URL con
+//      ?proveedor=…&codigo=…  (o ?error=…&mensaje=… si algo falló).
+//   4. La app recoge ese código y lo cambia por el JWT en
+//      POST /api/auth/oauth/token.
+//
+// El JWT nunca viaja en la dirección: solo el código de un solo uso.
+
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { direcciones } from '../api/cliente';
+
+/**
+ * La dirección a la que debe volver el navegador al terminar.
+ *
+ * Cambia según dónde corra la app: `appmovil://auth` en una compilación
+ * propia, `exp://…/--/auth` dentro de Expo Go y `http://localhost:8081/auth`
+ * en navegador. **Es el valor que debe tener `APP_REDIRECT_URL` en el
+ * servicio de autenticación**, porque el servidor redirige siempre al suyo.
+ */
+export function direccionDeRetorno() {
+  return Linking.createURL('auth');
+}
+
+/** Fallo del ingreso con un proveedor, con el mismo aspecto que ErrorApi. */
+export class ErrorOAuth extends Error {
+  constructor(mensaje, motivo) {
+    super(mensaje);
+    this.name = 'ErrorOAuth';
+    this.motivo = motivo;
+    this.detalles = [];
+  }
+
+  get textoDetalles() {
+    return '';
+  }
+}
+
+/**
+ * Abre el navegador, espera a que el flujo termine y devuelve el código de un
+ * solo uso. Devuelve null si la persona cerró el navegador sin terminar.
+ */
+export async function pedirCodigo(proveedor) {
+  const url = `${direcciones.AUTH_URL}/api/auth/${proveedor}`;
+  const resultado = await WebBrowser.openAuthSessionAsync(url, direccionDeRetorno());
+
+  if (resultado.type !== 'success' || !resultado.url) {
+    return null;
+  }
+
+  const { queryParams } = Linking.parse(resultado.url);
+
+  if (queryParams?.error) {
+    throw new ErrorOAuth(
+      queryParams.mensaje || 'No se pudo completar el ingreso.',
+      queryParams.error
+    );
+  }
+
+  if (!queryParams?.codigo) {
+    throw new ErrorOAuth('El proveedor no devolvió ningún código.', 'sin_codigo');
+  }
+
+  return queryParams.codigo;
+}

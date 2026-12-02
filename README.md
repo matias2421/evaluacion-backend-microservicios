@@ -12,7 +12,7 @@ y está desplegado en Render.
 
 | Pantalla | Qué permite |
 |---|---|
-| Ingreso | Entrar con un correo verificado. El JWT se guarda en el dispositivo y la sesión sobrevive al cierre de la app |
+| Ingreso | Entrar con un correo verificado, con **Google** o con **Facebook**. El JWT se guarda en el dispositivo y la sesión sobrevive al cierre de la app |
 | Personas | Listar, crear, editar y eliminar (borrado lógico). La edad la calcula el servidor |
 | Teléfonos | Listar, crear, editar y eliminar. Tipo entre Celular, Fijo, Trabajo u Otro |
 | Redes sociales | Listar, crear, editar y eliminar. El servidor impide borrar una red con perfiles |
@@ -55,6 +55,32 @@ Como los servicios corren en el plan gratuito de Render, la primera petición
 después de un rato sin uso tarda cerca de un minuto: la app espera hasta 70
 segundos antes de darla por fallida.
 
+## Ingreso con Google y Facebook
+
+El backend hace todo el flujo OAuth 2.0; la app solo lo abre y recoge el
+resultado:
+
+1. La app abre el navegador en `{AUTH_URL}/api/auth/google`.
+2. El servicio lleva al proveedor y recibe la vuelta en su propio callback.
+3. El servicio redirige a `APP_REDIRECT_URL` con `?proveedor=…&codigo=…`, o
+   con `?error=…&mensaje=…` si algo falló. **El JWT nunca viaja en la
+   dirección**: solo un código de un solo uso que vence en cinco minutos.
+4. La app cambia ese código por el JWT en `POST /api/auth/oauth/token`.
+
+Para que el paso 3 vuelva a la app, la variable `APP_REDIRECT_URL` del
+servicio de autenticación debe valer exactamente la dirección de retorno de la
+app, que **cambia según dónde corra**:
+
+| Dónde corre la app | Valor de `APP_REDIRECT_URL` |
+|---|---|
+| Compilación propia (EAS o `expo run`) | `appmovil://auth` |
+| Dentro de Expo Go | `exp://<ip-del-equipo>:8081/--/auth` |
+| En navegador | `http://localhost:8081/auth` |
+
+La pantalla de ingreso muestra el valor exacto en letra pequeña mientras la
+app corre en modo desarrollo, para no tener que adivinarlo. El `scheme`
+`appmovil` está declarado en `app.json`.
+
 ## Estructura
 
 ```text
@@ -77,10 +103,5 @@ errores del backend —que llegan como `{ error, detalles }`— a un objeto
 
 ## Lo que falta
 
-- **Ingreso con Google y Facebook.** El backend ya lo resuelve: redirige a
-  `APP_REDIRECT_URL` con un código de un solo uso que se cambia por el JWT en
-  `POST /api/auth/oauth/token`. Para la app hay que apuntar esa variable al
-  enlace profundo `appmovil://auth` (el `scheme` ya está configurado) y recoger
-  el código con `expo-linking`.
 - **Descarga del reporte PDF** desde el servicio de reportes.
 - **Registro y verificación** de cuentas nuevas desde la app.

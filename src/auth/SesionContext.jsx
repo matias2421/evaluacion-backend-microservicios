@@ -7,6 +7,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { alCaducarSesion, apiAuth, fijarToken } from '../api/cliente';
+import { pedirCodigo } from './oauth';
 
 const CLAVE_ALMACEN = '@sesion';
 
@@ -56,23 +57,45 @@ export function SesionProvider({ children }) {
     });
   }, [cerrarSesion]);
 
-  /** Ingreso por correo. Lanza ErrorApi si las credenciales no sirven. */
-  const iniciarSesion = useCallback(async (correo, password) => {
-    const { data } = await apiAuth.post('/api/auth/login', {
-      correo: correo.trim().toLowerCase(),
-      password,
-    });
-
-    fijarToken(data.token);
-    setToken(data.token);
-    setCuenta(data.cuenta);
+  /** Deja la sesión abierta y la guarda en el dispositivo. */
+  const guardarSesion = useCallback(async (datos) => {
+    fijarToken(datos.token);
+    setToken(datos.token);
+    setCuenta(datos.cuenta);
     await AsyncStorage.setItem(
       CLAVE_ALMACEN,
-      JSON.stringify({ token: data.token, cuenta: data.cuenta })
+      JSON.stringify({ token: datos.token, cuenta: datos.cuenta })
     );
-
-    return data.cuenta;
+    return datos.cuenta;
   }, []);
+
+  /** Ingreso por correo. Lanza ErrorApi si las credenciales no sirven. */
+  const iniciarSesion = useCallback(
+    async (correo, password) => {
+      const { data } = await apiAuth.post('/api/auth/login', {
+        correo: correo.trim().toLowerCase(),
+        password,
+      });
+      return guardarSesion(data);
+    },
+    [guardarSesion]
+  );
+
+  /**
+   * Ingreso con Google o Facebook. Devuelve null si la persona cerró el
+   * navegador sin terminar; lanza ErrorOAuth o ErrorApi si algo falló.
+   */
+  const iniciarSesionConProveedor = useCallback(
+    async (proveedor) => {
+      const codigo = await pedirCodigo(proveedor);
+      if (!codigo) return null;
+
+      // El código es de un solo uso y vence a los 5 minutos.
+      const { data } = await apiAuth.post('/api/auth/oauth/token', { codigo });
+      return guardarSesion(data);
+    },
+    [guardarSesion]
+  );
 
   const valor = {
     cargando,
@@ -80,6 +103,7 @@ export function SesionProvider({ children }) {
     cuenta,
     haySesion: Boolean(token),
     iniciarSesion,
+    iniciarSesionConProveedor,
     cerrarSesion,
   };
 
