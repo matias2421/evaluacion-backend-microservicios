@@ -152,6 +152,16 @@ Las direcciones de retorno se arman con `PUBLIC_URL`:
 
 **Estado en el despliegue y cómo probarlo:**
 
+> **Nota para quien evalúa.** Las dos apps están en modo restringido porque así
+> funcionan Google y Meta mientras una app no se publica, no porque el servicio
+> falle. Si al abrir `/api/auth/google` aparece *"Acceso bloqueado: esta app no
+> completó el proceso de verificación"*, o si Facebook responde que la cuenta no
+> tiene acceso, escríbame y agrego su cuenta —como usuario de prueba en Google y
+> como Evaluador en Facebook— en menos de un minuto. El flujo completo
+> funcionando contra este mismo despliegue está en
+> [`docs/evidencias/07a_google.jpg`](docs/evidencias/07a_google.jpg) y
+> [`07b_codigo.jpg`](docs/evidencias/07b_codigo.jpg).
+
 - **Google** (proyecto *Microservicio*, cliente `microservicio-web`): está en modo *Prueba*, así que solo entran los **usuarios de prueba** de *Google Auth Platform → Público*. Para que el instructor ingrese con su cuenta, se agrega su Gmail ahí.
 - **Facebook** (app *Backend Microservicios SENA*): está en modo desarrollo. Publicarla exige política de privacidad, URL de eliminación de datos y **verificación del negocio**, así que para la revisión el instructor se agrega como **Evaluador** en *Roles de la app → Roles* y acepta la invitación.
 - Si la cuenta de Facebook no comparte un correo confirmado, el ingreso termina con el error controlado `sin_correo` y el mensaje dice si el permiso fue negado o si la cuenta no tiene correo (se consulta `/me/permissions`). La app vuelve a pedir el correo con `auth_type=rerequest`.
