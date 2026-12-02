@@ -17,6 +17,8 @@ muestre la dirección real del servicio desplegado.
 | [`05b_destinatario.jpg`](05b_destinatario.jpg) | El mismo correo con los detalles desplegados: `para: autoprime.atalier@gmail.com`, es decir, llegó a la dirección que se registró |
 | [`06a_verificacion.jpg`](06a_verificacion.jpg) | `POST /api/auth/verificar` con el código recibido → **200 OK**, *"Cuenta verificada. Ya puede iniciar sesión."* |
 | [`06b_login.jpg`](06b_login.jpg) | `POST /api/auth/login` → **200 OK** con el JWT (tapado), `tipo: Bearer`, `expiraEn: 1h` y la cuenta ya verificada |
+| [`07a_google.jpg`](07a_google.jpg) | Pantalla de Google para entrar al servicio desplegado (*Ir a matias2421-srv-autenticacion.onrender.com*). Recortada: el selector mostraba también cuentas de otras personas |
+| [`07b_codigo.jpg`](07b_codigo.jpg) | Vuelta del flujo OAuth a `/api/auth/oauth/resultado`: *"Ingreso con google correcto"* y el código de un solo uso que se canjea por el JWT (vence en 5 minutos) |
 | [`08_ingreso_facebook_sin_correo.jpg`](08_ingreso_facebook_sin_correo.jpg) | Facebook sin correo: el servicio desplegado responde con el error controlado `sin_correo` (la cuenta autorizó el permiso, pero Facebook no entregó un correo confirmado) |
 | [`09_personas.jpg`](09_personas.jpg) | `POST /api/usuarios` → **201 Created**, con la edad calculada en el servidor y `estado: 1` |
 | [`10_telefonos.jpg`](10_telefonos.jpg) | `POST /api/telefonos` → **201 Created**, tipo `Celular` asociado a la persona creada |
@@ -33,7 +35,7 @@ muestre la dirección real del servicio desplegado.
 
 | Archivo | Qué debe mostrar | Por qué falta |
 |---|---|---|
-| `07_ingreso_google.jpg` | Pantalla de Google y la página `/api/auth/oauth/resultado` con el código | Requiere iniciar sesión con la cuenta de Google personal |
+| `08_ingreso_facebook.jpg` | Un ingreso con Facebook completado, con su código de un solo uso | El flujo está implementado y probado hasta la lectura del perfil, pero la cuenta de Facebook disponible no entrega correo confirmado; hace falta una que sí lo haga. El caso controlado está en `08_ingreso_facebook_sin_correo.jpg` |
 
 ## Registro de pruebas contra el despliegue
 
