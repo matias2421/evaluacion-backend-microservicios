@@ -1,6 +1,9 @@
 # Rama main: solo documentación, SQL, Postman y evidencias.
 # Las carpetas srv-* son worktrees de sus propias ramas (ver README).
 /srv-*/
+# Por si el worktree de la app se crea aquí dentro en vez de al lado.
+/app-movil/
+/FRONTEND/
 
 # Por si acaso: nunca subir credenciales ni dependencias
 .env

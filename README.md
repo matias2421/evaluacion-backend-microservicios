@@ -47,8 +47,9 @@ Los tres corren en Render (plan gratuito, región Virginia) y se despliegan solo
 | `srv-autenticacion` | Solo el microservicio de autenticación, con `package.json`, `.env.example`, `.gitignore` y `src/` en la raíz | Sí |
 | `srv-gestion` | Solo el microservicio de gestión de personal | Sí |
 | `srv-reportes` | Solo el microservicio de reportes | Sí |
+| `app-movil` | La app en React Native (Expo) que consume estos servicios. No forma parte de esta evaluación: la califica otro instructor | No |
 
-Las ramas de servicio no se fusionan entre sí ni con `main`: son ramas independientes (huérfanas), cada una con su propio historial.
+Las ramas de servicio no se fusionan entre sí ni con `main`: son ramas independientes (huérfanas), cada una con su propio historial. `app-movil` sigue la misma regla.
 
 Para tener las cuatro ramas a la vez en una sola carpeta se usan *worktrees* de Git: `main` queda en la raíz y cada rama de servicio en una subcarpeta con su nombre (ignoradas por `main`):
 
@@ -58,6 +59,7 @@ cd evaluacion-backend                         # rama main
 git worktree add srv-autenticacion srv-autenticacion
 git worktree add srv-gestion srv-gestion
 git worktree add srv-reportes srv-reportes
+git worktree add ../app-movil app-movil       # opcional: la app que los consume
 ```
 
 ```text
@@ -65,6 +67,7 @@ evaluacion-backend/          rama main: README, parametrization/, postman/, docs
 ├── srv-autenticacion/       rama srv-autenticacion: package.json, .env.example, .gitignore, src/
 ├── srv-gestion/             rama srv-gestion
 └── srv-reportes/            rama srv-reportes
+app-movil/                   rama app-movil: la app en Expo, fuera de la carpeta del backend
 ```
 
 Cada subcarpeta es un checkout normal de su rama: `git add`, `git commit` y `git push` dentro de ella actúan solo sobre esa rama.
