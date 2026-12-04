@@ -142,7 +142,7 @@ Las direcciones de retorno se arman con `PUBLIC_URL`:
 
 **Google** (console.cloud.google.com):
 
-1. Cree un proyecto → **APIs y servicios → Pantalla de consentimiento de OAuth** (tipo *Externo*, alcances `openid`, `email` y `profile`) y agregue su correo como **usuario de prueba**.
+1. Cree un proyecto → **APIs y servicios → Pantalla de consentimiento de OAuth** (tipo *Externo*, alcances `openid`, `email` y `profile`). Mientras esté en modo *Prueba* solo entran los correos de la lista de **usuarios de prueba**; para que entre cualquiera, complete en *Información de la marca* las direcciones de inicio, privacidad y condiciones, y pulse **Publicar app**. Con estos tres alcances, que no son sensibles, publicar no exige verificación.
 2. **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**.
 3. En *URIs de redireccionamiento autorizados* agregue `http://localhost:3001/api/auth/google/callback` y la del servicio desplegado (`https://.../api/auth/google/callback`).
 4. Copie el ID y el secreto a `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`.
@@ -156,17 +156,17 @@ Las direcciones de retorno se arman con `PUBLIC_URL`:
 
 **Estado en el despliegue y cómo probarlo:**
 
-> **Nota para quien evalúa.** Las dos apps están en modo restringido porque así
-> funcionan Google y Meta mientras una app no se publica, no porque el servicio
-> falle. Si al abrir `/api/auth/google` aparece *"Acceso bloqueado: esta app no
-> completó el proceso de verificación"*, o si Facebook responde que la cuenta no
-> tiene acceso, escríbame y agrego su cuenta —como usuario de prueba en Google y
-> como Evaluador en Facebook— en menos de un minuto. El flujo completo
-> funcionando contra este mismo despliegue está en
+> **Nota para quien evalúa.** **Google no necesita ningún permiso previo:** la
+> pantalla de consentimiento está publicada, así que puede abrir
+> `/api/auth/google` y entrar con **cualquier cuenta de Google**. Facebook sí
+> sigue restringido, porque Meta exige verificación del negocio para publicar
+> una app; si responde que la cuenta no tiene acceso, escríbame y lo agrego como
+> Evaluador en menos de un minuto. El flujo completo funcionando contra este
+> mismo despliegue está en
 > [`docs/evidencias/07a_google.jpg`](docs/evidencias/07a_google.jpg) y
 > [`07b_codigo.jpg`](docs/evidencias/07b_codigo.jpg).
 
-- **Google** (proyecto *Microservicio*, cliente `microservicio-web`): está en modo *Prueba*, así que solo entran los **usuarios de prueba** de *Google Auth Platform → Público*. Para que el instructor ingrese con su cuenta, se agrega su Gmail ahí.
+- **Google** (proyecto *Microservicio*, cliente `microservicio-web`): está **en producción** desde el 4 de diciembre de 2026, así que entra cualquier cuenta de Google y la lista de usuarios de prueba dejó de aplicar. Publicarla no exigió verificación porque el servicio solo pide los permisos básicos `openid`, `email` y `profile`, que no son sensibles; lo que sí exigió fueron las páginas de inicio, privacidad y condiciones (`/inicio`, `/privacidad`, `/terminos`), que sirve el propio servicio.
 - **Facebook** (app *Backend Microservicios SENA*): está en modo desarrollo. Publicarla exige política de privacidad, URL de eliminación de datos y **verificación del negocio**, así que para la revisión el instructor se agrega como **Evaluador** en *Roles de la app → Roles* y acepta la invitación.
 - Si la cuenta de Facebook no comparte un correo confirmado, el ingreso termina con el error controlado `sin_correo` y el mensaje dice si el permiso fue negado o si la cuenta no tiene correo (se consulta `/me/permissions`). La app vuelve a pedir el correo con `auth_type=rerequest`.
 - Facebook puede llamar al callback varias veces seguidas con el mismo `code` y `state`: las repeticiones reciben el resultado de la primera, sin gastar otra vez el `state`.
@@ -234,7 +234,8 @@ Todas las respuestas son JSON, excepto el PDF, las redirecciones de OAuth y las 
 
 | Método y ruta | Entrada | Respuesta |
 |---|---|---|
-| `GET /` | — | 200: servicio activo |
+| `GET /` | — | 200: servicio activo (JSON de salud) |
+| `GET /inicio`, `/privacidad`, `/terminos` | — | 200: páginas informativas que Google exige para publicar la pantalla de consentimiento |
 | `POST /api/auth/registro` | `correo`, `password`, `nombre` | 201 y envío del código. 409 si el correo existe. 400 con el campo que falla. |
 | `POST /api/auth/verificar` | `correo`, `codigo` (6 dígitos) | 200. 400 si es incorrecto (indica intentos restantes), ya se usó, venció o se agotaron los 5 intentos. |
 | `GET /api/auth/verificar?token=` | enlace del correo | 200 (HTML en el navegador, JSON en otros clientes). 400 si es inválido, se usó o venció. |
