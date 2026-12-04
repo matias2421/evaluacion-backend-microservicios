@@ -4,9 +4,10 @@ Aplicación en React Native (Expo) que consume el backend de microservicios de
 la evaluación: ingreso con correo y administración de personas, teléfonos,
 redes sociales y perfiles sociales.
 
-El backend vive en otro repositorio
-([evaluacion-backend-microservicios](https://github.com/matias2421/evaluacion-backend-microservicios))
-y está desplegado en Render.
+El backend vive en **este mismo repositorio**, en las ramas `srv-autenticacion`,
+`srv-gestion` y `srv-reportes`; su documentación está en la rama `main`. Los
+tres servicios están desplegados en Render. Esta rama, `app-movil`, contiene
+solo la app.
 
 ## Qué hace
 
