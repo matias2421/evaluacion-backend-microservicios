@@ -102,7 +102,8 @@ Los valores reales van en `.env` (local, ignorado por git) o en el panel de la p
 | `PUBLIC_URL` | ✓ | | | Dirección pública del propio servicio de autenticación. Con ella se arman el enlace de verificación y las direcciones de retorno de Google y Facebook. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | ✓ | | | Credenciales OAuth de Google. Si faltan, `/api/auth/google` responde 503. |
 | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_GRAPH_VERSION` | ✓ | | | Credenciales de Facebook Login (versión por defecto `v23.0`). |
-| `APP_REDIRECT_URL` | ✓ | | | A dónde vuelve el navegador tras Google/Facebook. En la entrega: `{PUBLIC_URL}/api/auth/oauth/resultado`. En la revisión: el enlace profundo de la app, p. ej. `miapp://auth`. |
+| `APP_REDIRECT_URL` | ✓ | | | A dónde vuelve el navegador tras Google/Facebook **cuando el cliente no pide otra cosa**. Déjela en `{PUBLIC_URL}/api/auth/oauth/resultado`: así el ingreso se comprueba sin la app. |
+| `APP_REDIRECT_URLS` | ✓ | | | Otras direcciones de vuelta que un cliente puede pedir con `?retorno=`, separadas por comas. `*` es comodín dentro de un tramo, así que `exp://*/--/auth` cubre cualquier IP. Lo que no esté en la lista se ignora. |
 | `GESTION_URL` | | | ✓ | Dirección pública de srv-gestion. |
 | `GESTION_TIMEOUT_MS`, `GESTION_REINTENTOS` | | | ✓ | Espera por intento (30000) y reintentos (2) al llamar a gestión. |
 | `CORS_ORIGIN` | ✓ | ✓ | ✓ | `*` o lista separada por comas. |
@@ -239,7 +240,7 @@ Todas las respuestas son JSON, excepto el PDF, las redirecciones de OAuth y las 
 | `GET /api/auth/verificar?token=` | enlace del correo | 200 (HTML en el navegador, JSON en otros clientes). 400 si es inválido, se usó o venció. |
 | `POST /api/auth/reenviar-verificacion` | `correo` | 200 (misma respuesta exista o no la cuenta). Anula el código anterior. 429 si pasó menos de 1 minuto. |
 | `POST /api/auth/login` | `correo`, `password` | 200 con `token`. 401 (mismo mensaje para correo inexistente o clave errada). 403 si la clave es correcta pero la cuenta no está verificada. |
-| `GET /api/auth/google` y `GET /api/auth/google/callback` | — | 302 a Google y regreso a `APP_REDIRECT_URL?codigo=...` (o `?error=...&mensaje=...`) |
+| `GET /api/auth/google` y `GET /api/auth/google/callback` | `?retorno=` (opcional) | 302 a Google y regreso a la dirección de vuelta con `?codigo=...` (o `?error=...&mensaje=...`). Sin `retorno`, o si el pedido no está en `APP_REDIRECT_URLS`, vuelve a `APP_REDIRECT_URL` |
 | `GET /api/auth/facebook` y `GET /api/auth/facebook/callback` | — | Igual con Facebook |
 | `POST /api/auth/oauth/token` | `codigo` | 200 con `token`. 401 si el código es inválido, ya se usó o venció (5 minutos). |
 | `GET /api/auth/oauth/resultado?codigo=` | — | 200: página que muestra el código para probar sin la app |
@@ -341,7 +342,10 @@ Los tres servicios responden los errores con el mismo formato, desde un manejado
 - **Modelos con campos privados** (`#`) y setters que validan: `Cuenta`, `Usuario`, `Telefono`, `RedSocial`, `PerfilSocial`. Los errores de varios campos se devuelven juntos.
 - **Contraseñas** con `crypto.scrypt` y sal aleatoria por contraseña; comparación en tiempo constante. Si el correo no existe, el login calcula igual un hash para no delatar qué correos están registrados.
 - **Códigos, enlaces, `state` y códigos de un solo uso** se guardan como HMAC-SHA256, nunca en claro. El código de verificación es aleatorio (`crypto.randomInt`), de un solo uso, vence en 15 minutos y admite 5 intentos (contados de forma atómica en la base); el enlace vence en 24 horas.
-- **OAuth:** `state` aleatorio guardado en la base y consumido una sola vez en el callback; una sola cuenta por correo (si el correo ya existía sin verificar, se anula su contraseña); el JWT nunca viaja en la URL.
+- **OAuth:** `state` aleatorio guardado en la base y consumido una sola vez en el callback; una sola cuenta por correo (si el correo ya existía sin verificar, se anula su contraseña); el JWT nunca viaja en la URL. La dirección
+  de vuelta viaja dentro del propio `state` y se comprueba contra
+  `APP_REDIRECT_URLS` al regresar: manipularla no sirve de nada, así que el
+  servicio no es un redirector abierto.
 - **SQL** siempre con parámetros (`sql\`... ${valor}\`` se convierte en `$1, $2...`); nunca se concatenan valores.
 - **Respuestas** sin contraseñas, hashes, códigos ni secretos. Los secretos solo existen en variables de entorno.
 
