@@ -8,6 +8,7 @@ import axios from 'axios';
 
 const AUTH_URL = process.env.EXPO_PUBLIC_AUTH_URL;
 const GESTION_URL = process.env.EXPO_PUBLIC_GESTION_URL;
+const REPORTES_URL = process.env.EXPO_PUBLIC_REPORTES_URL;
 
 // Los servicios del plan gratuito de Render se duermen tras 15 minutos sin
 // tráfico y tardan cerca de un minuto en despertar: por eso la espera es larga.
@@ -19,6 +20,11 @@ let avisarSesionCaducada = null;
 /** Guarda el token que se enviará en las siguientes peticiones. */
 export function fijarToken(token) {
   tokenActual = token || null;
+}
+
+/** El token de la sesión abierta, para quien no use axios (la descarga del PDF). */
+export function obtenerToken() {
+  return tokenActual;
 }
 
 /** Registra a quién avisar cuando el servidor responda 401. */
@@ -90,4 +96,4 @@ function crearInstancia(baseURL) {
 export const apiAuth = crearInstancia(AUTH_URL);
 export const apiGestion = crearInstancia(GESTION_URL);
 
-export const direcciones = { AUTH_URL, GESTION_URL };
+export const direcciones = { AUTH_URL, GESTION_URL, REPORTES_URL };

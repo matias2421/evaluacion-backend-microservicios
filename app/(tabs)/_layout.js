@@ -36,6 +36,10 @@ export default function LayoutPestanas() {
         name="perfiles"
         options={{ title: 'Perfiles', tabBarIcon: icono('at-outline') }}
       />
+      <Tabs.Screen
+        name="reporte"
+        options={{ title: 'Reporte', tabBarIcon: icono('document-text-outline') }}
+      />
     </Tabs>
   );
 }
