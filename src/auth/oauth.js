@@ -2,10 +2,11 @@
 //
 // Cómo funciona, de principio a fin:
 //
-//   1. La app abre el navegador en {AUTH_URL}/api/auth/{proveedor}.
+//   1. La app abre el navegador en
+//      {AUTH_URL}/api/auth/{proveedor}?retorno={su dirección de vuelta}.
 //   2. El servicio redirige al proveedor; el usuario entra allí.
 //   3. El proveedor vuelve al callback del servicio, que crea un código de un
-//      solo uso (vence en 5 minutos) y redirige a APP_REDIRECT_URL con
+//      solo uso (vence en 5 minutos) y redirige a esa dirección con
 //      ?proveedor=…&codigo=…  (o ?error=…&mensaje=… si algo falló).
 //   4. La app recoge ese código y lo cambia por el JWT en
 //      POST /api/auth/oauth/token.
@@ -21,8 +22,9 @@ import { direcciones } from '../api/cliente';
  *
  * Cambia según dónde corra la app: `appmovil://auth` en una compilación
  * propia, `exp://…/--/auth` dentro de Expo Go y `http://localhost:8081/auth`
- * en navegador. **Es el valor que debe tener `APP_REDIRECT_URL` en el
- * servicio de autenticación**, porque el servidor redirige siempre al suyo.
+ * en navegador. Se le manda al servicio en `?retorno=`, y él la respeta
+ * siempre que esté en su lista `APP_REDIRECT_URLS`; si no lo está, vuelve a
+ * su `APP_REDIRECT_URL` y la app no recibe nada.
  */
 export function direccionDeRetorno() {
   return Linking.createURL('auth');
@@ -47,8 +49,10 @@ export class ErrorOAuth extends Error {
  * solo uso. Devuelve null si la persona cerró el navegador sin terminar.
  */
 export async function pedirCodigo(proveedor) {
-  const url = `${direcciones.AUTH_URL}/api/auth/${proveedor}`;
-  const resultado = await WebBrowser.openAuthSessionAsync(url, direccionDeRetorno());
+  const retorno = direccionDeRetorno();
+  const url = `${direcciones.AUTH_URL}/api/auth/${proveedor}`
+    + `?retorno=${encodeURIComponent(retorno)}`;
+  const resultado = await WebBrowser.openAuthSessionAsync(url, retorno);
 
   if (resultado.type !== 'success' || !resultado.url) {
     return null;

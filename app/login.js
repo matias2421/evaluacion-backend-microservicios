@@ -128,9 +128,10 @@ export default function Login() {
 
           {__DEV__ ? (
             <Text style={estilos.nota}>
-              Para que el ingreso con Google o Facebook vuelva a esta app,
-              APP_REDIRECT_URL debe valer exactamente:{'\n'}
-              {direccionDeRetorno()}
+              Esta app vuelve a:{'\n'}
+              {direccionDeRetorno()}{'\n'}
+              Si el ingreso con Google o Facebook no regresa, esa dirección no
+              está en APP_REDIRECT_URLS del servicio de autenticación.
             </Text>
           ) : null}
 

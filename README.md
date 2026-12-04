@@ -61,26 +61,28 @@ segundos antes de darla por fallida.
 El backend hace todo el flujo OAuth 2.0; la app solo lo abre y recoge el
 resultado:
 
-1. La app abre el navegador en `{AUTH_URL}/api/auth/google`.
+1. La app abre el navegador en
+   `{AUTH_URL}/api/auth/google?retorno=<su dirección de vuelta>`.
 2. El servicio lleva al proveedor y recibe la vuelta en su propio callback.
-3. El servicio redirige a `APP_REDIRECT_URL` con `?proveedor=…&codigo=…`, o
-   con `?error=…&mensaje=…` si algo falló. **El JWT nunca viaja en la
+3. El servicio redirige a esa dirección con `?proveedor=…&codigo=…`, o con
+   `?error=…&mensaje=…` si algo falló. **El JWT nunca viaja en la
    dirección**: solo un código de un solo uso que vence en cinco minutos.
 4. La app cambia ese código por el JWT en `POST /api/auth/oauth/token`.
 
-Para que el paso 3 vuelva a la app, la variable `APP_REDIRECT_URL` del
-servicio de autenticación debe valer exactamente la dirección de retorno de la
-app, que **cambia según dónde corra**:
+La dirección de vuelta **cambia según dónde corra la app**:
 
-| Dónde corre la app | Valor de `APP_REDIRECT_URL` |
+| Dónde corre la app | Dirección de vuelta |
 |---|---|
 | Compilación propia (EAS o `expo run`) | `appmovil://auth` |
 | Dentro de Expo Go | `exp://<ip-del-equipo>:8081/--/auth` |
 | En navegador | `http://localhost:8081/auth` |
 
-La pantalla de ingreso muestra el valor exacto en letra pequeña mientras la
-app corre en modo desarrollo, para no tener que adivinarlo. El `scheme`
-`appmovil` está declarado en `app.json`.
+El servicio solo respeta la que se le pide si figura en su lista
+`APP_REDIRECT_URLS` (admite `*` como comodín, así que `exp://*/--/auth` cubre
+cualquier IP). Si no figura, vuelve a su `APP_REDIRECT_URL` y la app no recibe
+el código. La pantalla de ingreso muestra la dirección exacta en letra pequeña
+mientras la app corre en modo desarrollo, para no tener que adivinarla. El
+`scheme` `appmovil` está declarado en `app.json`.
 
 ## Estructura
 
