@@ -49,6 +49,17 @@ function valorReal(nombre) {
   return valor;
 }
 
+/**
+ * Direcciones de retorno que un cliente puede pedir con `?retorno=` al
+ * iniciar el ingreso con un proveedor. Admiten `*` como comodín dentro de un
+ * tramo. `APP_REDIRECT_URL` siempre está permitida, aunque no se liste.
+ */
+function listaRetornos(valor) {
+  return Object.freeze(
+    (valor || '').split(',').map((r) => r.trim()).filter(Boolean)
+  );
+}
+
 function listaOrigenes(valor) {
   if (!valor || valor.trim() === '*') return '*';
   return valor.split(',').map((o) => o.trim()).filter(Boolean);
@@ -86,5 +97,7 @@ module.exports = Object.freeze({
   // A dónde vuelve el navegador tras OAuth (página de prueba o enlace
   // profundo de la app, p. ej. miapp://auth)
   APP_REDIRECT_URL: urlValida('APP_REDIRECT_URL', { soloHttp: false }),
+  // Otras direcciones de retorno aceptadas, separadas por comas (opcional)
+  APP_REDIRECT_URLS: listaRetornos(process.env.APP_REDIRECT_URLS),
   CORS_ORIGIN: listaOrigenes(process.env.CORS_ORIGIN),
 });

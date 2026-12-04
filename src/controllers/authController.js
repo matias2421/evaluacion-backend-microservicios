@@ -10,6 +10,7 @@ const {
   validarCodigoOAuth,
 } = require('../utils/validators');
 const { ErrorHttp } = require('../utils/errores');
+const { retornoDeState } = require('../utils/retornos');
 const { escaparHtml, paginaHtml } = require('../utils/html');
 
 // Facebook puede llamar al callback varias veces seguidas con el mismo
@@ -122,14 +123,15 @@ class AuthController {
   // ------------------------------------------------------------------- OAuth
   iniciarOAuth = (proveedor) => async (req, res, next) => {
     try {
-      res.redirect(302, await this.oauthService.iniciar(proveedor));
+      res.redirect(302, await this.oauthService.iniciar(proveedor, req.query.retorno));
     } catch (err) {
       next(err);
     }
   };
 
-  /** Siempre redirige a APP_REDIRECT_URL: con ?codigo= si salió bien o con
-   *  ?error=&mensaje= si no. El JWT nunca viaja en la URL. */
+  /** Siempre redirige a la dirección de retorno —la que pidió el cliente si
+   *  está permitida, APP_REDIRECT_URL si no— con ?codigo= si salió bien o
+   *  con ?error=&mensaje= si no. El JWT nunca viaja en la URL. */
   callbackOAuth = (proveedor) => async (req, res) => {
     // Un navegador puede pedir la página por adelantado (prefetch/prerender).
     // Esa petición no debe gastar el state, que es de un solo uso.
@@ -156,9 +158,11 @@ class AuthController {
     res.redirect(302, await promesa);
   };
 
-  /** Completa el flujo y devuelve la URL de APP_REDIRECT_URL (nunca lanza) */
+  /** Completa el flujo y devuelve la dirección de retorno (nunca lanza) */
   async #resolverCallback(proveedor, query) {
-    const destino = new URL(APP_REDIRECT_URL);
+    // Se lee del state, no de la petición: el navegador llega aquí desde el
+    // proveedor, que solo nos devuelve lo que le dimos al empezar.
+    const destino = new URL(retornoDeState(query.state) || APP_REDIRECT_URL);
     destino.searchParams.set('proveedor', proveedor);
     try {
       const codigo = await this.oauthService.completar(proveedor, query);

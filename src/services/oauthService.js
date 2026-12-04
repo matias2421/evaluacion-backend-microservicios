@@ -5,6 +5,7 @@ const Cuenta = require('../models/Cuenta');
 const { crearProveedor } = require('../oauth/fabricaProveedores');
 const { firmarToken } = require('../utils/token');
 const { generarTokenAleatorio, hashSecreto } = require('../utils/seguridad');
+const { guardarEnState, parteAleatoria } = require('../utils/retornos');
 const { ErrorHttp } = require('../utils/errores');
 const { bus, EVENTOS } = require('../eventos/busEventos');
 
@@ -24,8 +25,14 @@ class ErrorOAuth extends ErrorHttp {
  * reinicie o corra en varias instancias.
  */
 class OAuthService {
-  /** Paso 1: crea el state y devuelve la URL del proveedor */
-  async iniciar(nombreProveedor) {
+  /**
+   * Paso 1: crea el state y devuelve la URL del proveedor.
+   *
+   * `retorno` es la dirección a la que el cliente quiere volver. Solo se
+   * respeta si está en la lista de permitidas; viaja dentro del state, que
+   * el proveedor nos devuelve intacto en el callback.
+   */
+  async iniciar(nombreProveedor, retorno) {
     const proveedor = crearProveedor(nombreProveedor);
     const state = generarTokenAleatorio();
     await sql`
@@ -33,7 +40,7 @@ class OAuthService {
       VALUES (${hashSecreto(state)}, ${proveedor.nombre},
               NOW() + INTERVAL '10 minutes')
     `;
-    return proveedor.urlAutorizacion(state);
+    return proveedor.urlAutorizacion(guardarEnState(state, retorno));
   }
 
   /** Paso 2 (callback): valida el state, obtiene la identidad, crea o
@@ -101,13 +108,16 @@ class OAuthService {
 
   // ---------------------------------------------------------------- privados
   async #consumirState(proveedor, state) {
-    if (typeof state !== 'string' || !/^[a-f0-9]{64}$/.test(state)) {
+    // Lo que se valida contra la base es la parte aleatoria; lo que venga
+    // después del punto es la dirección de retorno, que no da ningún permiso.
+    const aleatorio = parteAleatoria(state);
+    if (!/^[a-f0-9]{64}$/.test(aleatorio)) {
       throw new ErrorOAuth(400, 'state_invalido', 'La solicitud de ingreso no es válida. Empiece de nuevo.');
     }
     // Un solo uso: se marca como usado en la misma sentencia que lo valida
     const r = await sql`
       UPDATE authentication.oauth_state SET usado = TRUE
-      WHERE hash_state = ${hashSecreto(state)} AND proveedor = ${proveedor.nombre}
+      WHERE hash_state = ${hashSecreto(aleatorio)} AND proveedor = ${proveedor.nombre}
         AND usado = FALSE AND vencimiento > NOW()
       RETURNING id
     `;
