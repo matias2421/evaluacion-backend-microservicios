@@ -12,6 +12,7 @@ const AuthService = require('./services/authService');
 const OAuthService = require('./services/oauthService');
 const AuthController = require('./controllers/authController');
 const crearRutasAuth = require('./routes/authRoutes');
+const crearRutasPaginas = require('./routes/paginasRoutes');
 const errorHandler = require('./middleware/errorHandler');
 const { ErrorHttp } = require('./utils/errores');
 
@@ -30,6 +31,10 @@ app.get('/', (req, res) => {
     mensaje: 'Servicio de autenticación en funcionamiento',
   });
 });
+
+// Página de inicio, privacidad y términos: las exige Google para publicar
+// la pantalla de consentimiento
+app.use('/', crearRutasPaginas());
 
 // Composición: rutas -> controlador -> services
 const controlador = new AuthController(new AuthService(), new OAuthService());
