@@ -167,6 +167,42 @@ Las direcciones de retorno se arman con `PUBLIC_URL`:
 - Si la cuenta de Facebook no comparte un correo confirmado, el ingreso termina con el error controlado `sin_correo` y el mensaje dice si el permiso fue negado o si la cuenta no tiene correo (se consulta `/me/permissions`). La app vuelve a pedir el correo con `auth_type=rerequest`.
 - Facebook puede llamar al callback varias veces seguidas con el mismo `code` y `state`: las repeticiones reciben el resultado de la primera, sin gastar otra vez el `state`.
 
+### Limitación conocida: Facebook no entrega el correo
+
+El ingreso con Facebook está implementado y llega hasta leer el perfil, pero
+**ninguna de las cuentas disponibles devuelve un correo**, así que el flujo
+termina siempre en el error controlado `sin_correo`. No es un fallo del
+servicio: lo registra él mismo, con el permiso concedido por el usuario. Del
+log del 4 de diciembre de 2026, contra el despliegue:
+
+```text
+[OAuth facebook] callback recibido: code=sí state=sí error=no
+[OAuth facebook] callback repetido: se reutiliza el resultado del primero
+[OAuth facebook] perfil sin correo; permiso email: granted
+[OAuth facebook] ingreso no completado: sin_correo - Facebook no entregó un
+correo electrónico. Su cuenta no tiene un correo confirmado como contacto
+principal.
+```
+
+`permiso email: granted` sale de consultar `/me/permissions`: Meta confirma
+que el permiso está concedido y aun así no manda el dato. Se intentó por tres
+caminos:
+
+1. **La cuenta del autor**, agregándole correos confirmados. Meta siguió sin
+   entregarlos.
+2. **Otra cuenta**, que para aceptar el rol de Evaluador necesita registrar una
+   cuenta de *Meta for Developers*; ese registro rechaza todo correo que ya
+   pertenezca a alguna cuenta de Meta.
+3. **Usuarios de prueba**, el mecanismo oficial de Meta para esto. Su
+   documentación avisa: *"We are temporarily removing the ability for apps to
+   create new test users"*.
+
+Lo que el servicio sí hace, y se puede comprobar: pide `email` entre los
+permisos, lo vuelve a pedir con `auth_type=rerequest`, distingue con
+`/me/permissions` entre permiso denegado y cuenta sin correo, y responde con un
+mensaje que explica cuál de los dos ocurrió. La evidencia está en
+[`docs/evidencias/08_ingreso_facebook_sin_correo.jpg`](docs/evidencias/08_ingreso_facebook_sin_correo.jpg).
+
 **Cómo se prueba sin la app:** abra `{PUBLIC_URL}/api/auth/google` en el navegador. Al volver, la página `/api/auth/oauth/resultado` muestra el código de un solo uso y un botón para cambiarlo por el JWT (o use `POST /api/auth/oauth/token`).
 
 ## Despliegue en Render
@@ -332,9 +368,9 @@ Los tres servicios responden los errores con el mismo formato, desde un manejado
 - [x] Los tres servicios desplegados en Render y sus direcciones en la tabla de arquitectura.
 - [x] Registro, verificación por correo (EmailJS), inicio de sesión, CRUD y reporte probados contra el despliegue.
 - [x] Ingreso con Google probado en el despliegue (vincula la identidad a la cuenta existente).
-- [ ] Ingreso con Facebook completo en el despliegue (configurado y probado hasta la lectura del perfil y el caso sin correo; falta una cuenta que entregue correo).
+- [ ] Ingreso con Facebook completo en el despliegue. El flujo está implementado y probado hasta la lectura del perfil, pero Meta no entrega el correo de ninguna de las cuentas disponibles, así que termina en el error controlado `sin_correo`. Ver [Limitación conocida](#limitación-conocida-facebook-no-entrega-el-correo).
 - [ ] Cuenta de prueba verificada enviada al instructor **por un medio privado** (no se escribe en el repositorio).
 - [x] Scripts SQL con datos ficticios (`parametrization/`).
 - [x] Colección de Postman (`postman/`) apuntando a los servicios desplegados.
-- [ ] Capturas en [`docs/evidencias/`](docs/evidencias/) (lista en ese README).
+- [x] Capturas en [`docs/evidencias/`](docs/evidencias/) (lista en ese README). Todas salvo un ingreso con Facebook completado, por la limitación de arriba.
 - [x] [`docs/reporte_ejemplo.pdf`](docs/reporte_ejemplo.pdf) generado por el sistema desplegado.

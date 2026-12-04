@@ -31,11 +31,17 @@ muestre la dirección real del servicio desplegado.
 | [`13e_error_409_duplicado.jpg`](13e_error_409_duplicado.jpg) | **409**: la persona ya tiene un perfil en esa red social |
 | [`14_reporte_pdf.png`](14_reporte_pdf.png) | Primera página del PDF generado por el servicio desplegado ([`docs/reporte_ejemplo.pdf`](../reporte_ejemplo.pdf)) |
 
-## Pendientes
+## Sobre el ingreso con Facebook
 
-| Archivo | Qué debe mostrar | Por qué falta |
-|---|---|---|
-| `08_ingreso_facebook.jpg` | Un ingreso con Facebook completado, con su código de un solo uso | El flujo está implementado y probado hasta la lectura del perfil, pero la cuenta de Facebook disponible no entrega correo confirmado; hace falta una que sí lo haga. El caso controlado está en `08_ingreso_facebook_sin_correo.jpg` |
+No hay captura de un ingreso con Facebook completado, y no por falta de
+intentos: Meta no entrega el correo de ninguna de las cuentas disponibles,
+aunque el permiso figure como concedido. El servicio lo detecta y responde con
+su error controlado, que es lo que muestra
+[`08_ingreso_facebook_sin_correo.jpg`](08_ingreso_facebook_sin_correo.jpg).
+
+El detalle completo —el registro del servicio y los tres caminos que se
+intentaron— está en la sección *Limitación conocida* del
+[README](../../README.md).
 
 ## Registro de pruebas contra el despliegue
 
