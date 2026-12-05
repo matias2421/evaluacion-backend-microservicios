@@ -6,6 +6,15 @@ Backend para una app en React Native que administra el personal de una organizac
 
 Son tres microservicios en Node.js + Express, cada uno con su propio `package.json`, sus variables de entorno, su rama de Git y su despliegue. La base de datos es PostgreSQL en Supabase (solo como base de datos: el registro, la verificación, OAuth y el JWT están implementados en el servicio de autenticación).
 
+> **Un componente, una rama.** Al clonar queda en `main`, que solo trae esta documentación: el código de cada componente vive en su propia rama y aparece al cambiarse a ella.
+>
+> | Busca… | Comando |
+> |---|---|
+> | Un microservicio | `git switch srv-autenticacion` · `srv-gestion` · `srv-reportes` |
+> | La app en React Native | `git switch app-movil` |
+>
+> Para tenerlas todas a la vez en una sola carpeta, vea [Ramas](#ramas).
+
 ## Arquitectura
 
 ```mermaid
