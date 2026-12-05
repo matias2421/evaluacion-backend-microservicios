@@ -207,7 +207,7 @@ permisos, lo vuelve a pedir con `auth_type=rerequest`, distingue con
 mensaje que explica cuál de los dos ocurrió. La evidencia está en
 [`docs/evidencias/08_ingreso_facebook_sin_correo.jpg`](docs/evidencias/08_ingreso_facebook_sin_correo.jpg).
 
-**Cómo se prueba sin la app:** abra `{PUBLIC_URL}/api/auth/google` en el navegador. Al volver, la página `/api/auth/oauth/resultado` muestra el código de un solo uso y un botón para cambiarlo por el JWT (o use `POST /api/auth/oauth/token`).
+**Cómo se prueba sin la app ni Postman:** abra `{PUBLIC_URL}/api/auth/registro` en el navegador para crear una cuenta, recibir el correo, verificarla y entrar; cada paso muestra el código HTTP y la respuesta, así que también se ven los errores controlados. Para OAuth, abra `{PUBLIC_URL}/api/auth/google`. Al volver, la página `/api/auth/oauth/resultado` muestra el código de un solo uso y un botón para cambiarlo por el JWT (o use `POST /api/auth/oauth/token`).
 
 ## Despliegue en Render
 
@@ -236,6 +236,7 @@ Todas las respuestas son JSON, excepto el PDF, las redirecciones de OAuth y las 
 |---|---|---|
 | `GET /` | — | 200: servicio activo (JSON de salud) |
 | `GET /inicio`, `/privacidad`, `/terminos` | — | 200: páginas informativas que Google exige para publicar la pantalla de consentimiento |
+| `GET /api/auth/registro` | — | 200: formulario de prueba para registrarse, verificar y entrar desde el navegador, sin Postman |
 | `POST /api/auth/registro` | `correo`, `password`, `nombre` | 201 y envío del código. 409 si el correo existe. 400 con el campo que falla. |
 | `POST /api/auth/verificar` | `correo`, `codigo` (6 dígitos) | 200. 400 si es incorrecto (indica intentos restantes), ya se usó, venció o se agotaron los 5 intentos. |
 | `GET /api/auth/verificar?token=` | enlace del correo | 200 (HTML en el navegador, JSON en otros clientes). 400 si es inválido, se usó o venció. |
