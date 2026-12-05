@@ -9,7 +9,7 @@
 // paso; en ese caso, al verificar se le lleva al ingreso.
 
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -21,6 +21,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { registrar, reenviarVerificacion, verificarCodigo } from '../src/api/auth';
+import { despertarServicios } from '../src/api/cliente';
 import { useSesion } from '../src/auth/SesionContext';
 import { AvisoError, Boton, Campo } from '../src/ui/componentes';
 import { colores, espacio, fuentes, radio } from '../src/ui/tema';
@@ -38,6 +39,12 @@ export default function Registro() {
   const [trabajando, setTrabajando] = useState(null);
   const [error, setError] = useState(null);
   const [aviso, setAviso] = useState(null);
+
+  // Mismo motivo que en el ingreso: que el minuto de arranque del plan
+  // gratuito pase mientras se llena el formulario, no después de enviarlo.
+  useEffect(() => {
+    despertarServicios();
+  }, []);
 
   /** Paso 1: crear la cuenta y pedir el envío del código. */
   const crearCuenta = async () => {

@@ -5,7 +5,7 @@
 // cuenta existe) y 403 cuando la cuenta todavía no está verificada.
 
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { despertarServicios } from '../src/api/cliente';
 import { direccionDeRetorno } from '../src/auth/oauth';
 import { useSesion } from '../src/auth/SesionContext';
 import { AvisoError, Boton, Campo } from '../src/ui/componentes';
@@ -29,6 +30,26 @@ export default function Login() {
   const [entrando, setEntrando] = useState(false);
   const [entrandoCon, setEntrandoCon] = useState(null);
   const [error, setError] = useState(null);
+  const [tardando, setTardando] = useState(false);
+  const temporizador = useRef(null);
+
+  // Los servicios del plan gratuito se duermen. Se los despierta en cuanto
+  // se abre esta pantalla, para que el minuto de arranque transcurra
+  // mientras se escribe el correo y no después de pulsar un botón.
+  useEffect(() => {
+    despertarServicios();
+    return () => clearTimeout(temporizador.current);
+  }, []);
+
+  /** Si la espera pasa de unos segundos, decir por qué en vez de callar. */
+  const vigilarDemora = (activa) => {
+    clearTimeout(temporizador.current);
+    if (activa) {
+      temporizador.current = setTimeout(() => setTardando(true), 6000);
+    } else {
+      setTardando(false);
+    }
+  };
 
   const entrar = async () => {
     setError(null);
@@ -39,6 +60,7 @@ export default function Login() {
     }
 
     setEntrando(true);
+    vigilarDemora(true);
     try {
       await iniciarSesion(correo, password);
       // El portero se encarga de llevarnos a las pestañas.
@@ -46,6 +68,7 @@ export default function Login() {
       setError(fallo);
     } finally {
       setEntrando(false);
+      vigilarDemora(false);
     }
   };
 
@@ -53,6 +76,7 @@ export default function Login() {
   const entrarCon = async (proveedor) => {
     setError(null);
     setEntrandoCon(proveedor);
+    vigilarDemora(true);
     try {
       await iniciarSesionConProveedor(proveedor);
       // Si devuelve null es que se cerró el navegador sin terminar: no hay
@@ -61,6 +85,7 @@ export default function Login() {
       setError(fallo);
     } finally {
       setEntrandoCon(null);
+      vigilarDemora(false);
     }
   };
 
@@ -144,9 +169,10 @@ export default function Login() {
             </Text>
           ) : null}
 
-          <Text style={estilos.pie}>
-            El servidor usa un plan gratuito: si lleva rato sin uso, el primer
-            ingreso puede tardar cerca de un minuto en responder.
+          <Text style={tardando ? estilos.pieAviso : estilos.pie}>
+            {tardando
+              ? 'El servidor estaba dormido y está arrancando. Puede tardar cerca de un minuto; no cierre la app.'
+              : 'El servidor usa un plan gratuito: si lleva rato sin uso, el primer ingreso puede tardar cerca de un minuto en responder.'}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -176,6 +202,13 @@ const estilos = StyleSheet.create({
     marginTop: espacio.lg,
     color: colores.textoSuave,
     fontSize: 12,
+    textAlign: 'center',
+  },
+  pieAviso: {
+    marginTop: espacio.lg,
+    color: colores.acento,
+    fontSize: 13,
+    fontWeight: '600',
     textAlign: 'center',
   },
   separador: {

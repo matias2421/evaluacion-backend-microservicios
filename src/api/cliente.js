@@ -97,3 +97,22 @@ export const apiAuth = crearInstancia(AUTH_URL);
 export const apiGestion = crearInstancia(GESTION_URL);
 
 export const direcciones = { AUTH_URL, GESTION_URL, REPORTES_URL };
+
+/**
+ * Despierta los servicios sin esperar respuesta.
+ *
+ * En el plan gratuito de Render un servicio se apaga tras 15 minutos sin
+ * tráfico y tarda cerca de un minuto en volver. Si esa espera ocurre cuando
+ * la persona ya pulsó «Entrar con Google», la vive como una página en blanco
+ * dentro del navegador, sin nada que le diga que no se colgó.
+ *
+ * Llamando a la raíz de cada servicio en cuanto se abre la pantalla de
+ * ingreso, el minuto se consume mientras escribe el correo. No devuelve nada
+ * ni lanza errores: si falla, lo único que pasa es que no se adelantó trabajo.
+ */
+export function despertarServicios() {
+  for (const url of [AUTH_URL, GESTION_URL]) {
+    if (!url) continue;
+    axios.get(url, { timeout: ESPERA_MS }).catch(() => {});
+  }
+}
