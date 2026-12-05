@@ -240,6 +240,99 @@ class AuthController {
     }));
   };
 
+  /** Página de prueba: el registro, la verificación y el ingreso por correo
+   *  desde el navegador, sin Postman y sin la app. Llama a los mismos
+   *  endpoints y muestra el código HTTP y la respuesta tal cual llegan, que
+   *  es lo que hace falta para comprobar también los errores controlados. */
+  paginaRegistro = (req, res) => {
+    res.status(200).send(paginaHtml({
+      titulo: 'Registro y verificación',
+      contenido: `<h1>Registro y verificación</h1>
+        <p>Los tres pasos del ingreso por correo. Cada botón llama al endpoint
+           que dice y muestra abajo la respuesta del servidor.</p>
+
+        <fieldset>
+          <legend>1 · Crear la cuenta</legend>
+          <p class="nota"><code>POST /api/auth/registro</code> — envía el
+             código y el enlace con EmailJS al correo que escriba.</p>
+          <label for="correo">Correo</label>
+          <input id="correo" type="email" autocomplete="email"
+                 placeholder="persona@ejemplo.com">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" type="text" autocomplete="name" placeholder="Nombre y apellido">
+          <label for="password">Contraseña</label>
+          <input id="password" type="password" autocomplete="new-password"
+                 placeholder="Mínimo 8, con mayúscula, minúscula y número">
+          <div class="fila"><button type="button" id="btnRegistro">Registrarme</button></div>
+        </fieldset>
+
+        <fieldset>
+          <legend>2 · Verificar el correo</legend>
+          <p class="nota">Escriba el código de 6 dígitos que le llegó, o abra
+             el enlace del mensaje. Vence en 15 minutos, admite 5 intentos y
+             sirve una sola vez. <code>POST /api/auth/verificar</code></p>
+          <label for="codigo">Código</label>
+          <input id="codigo" type="text" inputmode="numeric" maxlength="6" placeholder="123456">
+          <div class="fila">
+            <button type="button" id="btnVerificar">Verificar</button>
+            <button type="button" class="secundario" id="btnReenviar">Reenviar el código</button>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>3 · Entrar</legend>
+          <p class="nota">Con la cuenta ya verificada devuelve el JWT.
+             Sin verificar responde 403, y con la clave errada 401.
+             <code>POST /api/auth/login</code></p>
+          <div class="fila"><button type="button" id="btnLogin">Entrar</button></div>
+        </fieldset>
+
+        <h2>Respuesta del servidor</h2>
+        <pre id="salida" aria-live="polite">Todavía no se ha enviado nada.</pre>
+
+        <p class="nota">Página solo para pruebas. La aplicación móvil usa
+           estos mismos endpoints.</p>`,
+      script: `<script>
+        const base = '/api/auth';
+        const salida = document.getElementById('salida');
+        const dato = (id) => document.getElementById(id).value.trim();
+
+        async function llamar(ruta, cuerpo, boton) {
+          boton.disabled = true;
+          salida.textContent = 'Enviando a ' + ruta + '…';
+          try {
+            const r = await fetch(base + ruta, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(cuerpo)
+            });
+            const texto = await r.text();
+            let cuerpoLegible = texto;
+            try { cuerpoLegible = JSON.stringify(JSON.parse(texto), null, 2); } catch {}
+            salida.textContent = 'POST ' + ruta + '\\nHTTP ' + r.status + '\\n\\n' + cuerpoLegible;
+          } catch (err) {
+            salida.textContent = 'No se pudo llamar al servicio: ' + err.message;
+          } finally {
+            boton.disabled = false;
+          }
+        }
+
+        document.getElementById('btnRegistro').addEventListener('click', (e) =>
+          llamar('/registro', { correo: dato('correo'), nombre: dato('nombre'),
+                                password: dato('password') }, e.target));
+
+        document.getElementById('btnVerificar').addEventListener('click', (e) =>
+          llamar('/verificar', { correo: dato('correo'), codigo: dato('codigo') }, e.target));
+
+        document.getElementById('btnReenviar').addEventListener('click', (e) =>
+          llamar('/reenviar-verificacion', { correo: dato('correo') }, e.target));
+
+        document.getElementById('btnLogin').addEventListener('click', (e) =>
+          llamar('/login', { correo: dato('correo'), password: dato('password') }, e.target));
+      </script>`,
+    }));
+  };
+
   #respuestaSesion(token, cuenta) {
     return {
       mensaje: 'Inicio de sesión exitoso',

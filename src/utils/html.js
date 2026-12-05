@@ -30,6 +30,17 @@ const ESTILOS = `
   button:hover { background: #173b5c; }
   button:focus-visible { outline: 3px solid #e3a008; outline-offset: 2px; }
   .nota { color: #57606a; font-size: .9rem; }
+  fieldset { margin: 1.5rem 0 0; padding: 1rem 1.25rem 1.25rem;
+             border: 1px solid #d8d6cf; border-radius: 10px; }
+  legend { padding: 0 .4rem; font-weight: 700; }
+  label { display: block; font-weight: 600; margin: .9rem 0 .25rem; }
+  input { width: 100%; min-height: 44px; padding: .55rem .7rem; font: inherit;
+          color: inherit; background: #fff; border: 1px solid #8c887e;
+          border-radius: 8px; }
+  input:focus-visible { outline: 3px solid #e3a008; outline-offset: 1px; }
+  .fila { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+  button.secundario { color: #1f4e79; background: #fff; border: 1px solid #1f4e79; }
+  button.secundario:hover { background: #e9f0f7; }
 `;
 
 function paginaHtml({ titulo, contenido, script = '' }) {

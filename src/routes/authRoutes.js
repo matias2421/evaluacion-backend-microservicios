@@ -8,6 +8,8 @@ function crearRutasAuth(controlador) {
   const router = express.Router();
 
   // Ingreso por correo
+  // GET /registro muestra el formulario de prueba; POST hace el registro
+  router.get('/registro', controlador.paginaRegistro);
   router.post('/registro', controlador.registro);
   router.post('/verificar', controlador.verificarCodigo);
   router.get('/verificar', controlador.verificarEnlace);
