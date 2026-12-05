@@ -113,6 +113,8 @@ Los valores reales van en `.env` (local, ignorado por git) o en el panel de la p
 | `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_GRAPH_VERSION` | ✓ | | | Credenciales de Facebook Login (versión por defecto `v23.0`). |
 | `APP_REDIRECT_URL` | ✓ | | | A dónde vuelve el navegador tras Google/Facebook **cuando el cliente no pide otra cosa**. Déjela en `{PUBLIC_URL}/api/auth/oauth/resultado`: así el ingreso se comprueba sin la app. |
 | `APP_REDIRECT_URLS` | ✓ | | | Otras direcciones de vuelta que un cliente puede pedir con `?retorno=`, separadas por comas. `*` es comodín dentro de un tramo, así que `exp://*/--/auth` cubre cualquier IP. Lo que no esté en la lista se ignora. |
+
+**Volver a una app, no a una web.** Si la dirección de vuelta es un enlace profundo (`appmovil://auth`, `exp://…/--/auth`), el callback **no** redirige a él directamente: Chrome no sigue una redirección del servidor hacia un esquema propio y se queda cargando, sin error. En su lugar redirige a `GET /api/auth/oauth/volver`, una página `https` de este mismo servicio que intenta el salto desde el propio documento —cosa que el navegador sí permite— y deja un botón por si tampoco. El `destino` se comprueba otra vez contra `APP_REDIRECT_URLS`, así que la página no sirve como redirector abierto. Para una vuelta `http`/`https` no interviene nada: la redirección es directa.
 | `GESTION_URL` | | | ✓ | Dirección pública de srv-gestion. |
 | `GESTION_TIMEOUT_MS`, `GESTION_REINTENTOS` | | | ✓ | Espera por intento (30000) y reintentos (2) al llamar a gestión. |
 | `CORS_ORIGIN` | ✓ | ✓ | ✓ | `*` o lista separada por comas. |
@@ -255,6 +257,7 @@ Todas las respuestas son JSON, excepto el PDF, las redirecciones de OAuth y las 
 | `GET /api/auth/facebook` y `GET /api/auth/facebook/callback` | — | Igual con Facebook |
 | `POST /api/auth/oauth/token` | `codigo` | 200 con `token`. 401 si el código es inválido, ya se usó o venció (5 minutos). |
 | `GET /api/auth/oauth/resultado?codigo=` | — | 200: página que muestra el código para probar sin la app |
+| `GET /api/auth/oauth/volver?destino=` | — | 200: página puente que devuelve el control a la app cuando la vuelta es un enlace profundo. 400 si `destino` no está en `APP_REDIRECT_URLS` |
 | `GET /api/auth/perfil` | token | 200 con `id`, `correo`, `nombre`, `verificado`, `metodos`, `fechaCreacion` (sin datos sensibles) |
 
 Respuesta de inicio de sesión (correo, Google o Facebook):
