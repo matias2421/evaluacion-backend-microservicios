@@ -23,7 +23,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { registrar, reenviarVerificacion, verificarCodigo } from '../src/api/auth';
 import { useSesion } from '../src/auth/SesionContext';
 import { AvisoError, Boton, Campo } from '../src/ui/componentes';
-import { colores, espacio, radio } from '../src/ui/tema';
+import { colores, espacio, fuentes, radio } from '../src/ui/tema';
 
 export default function Registro() {
   const router = useRouter();
@@ -267,7 +267,7 @@ const estilos = StyleSheet.create({
     alignSelf: 'center',
   },
   encabezado: { marginBottom: espacio.lg, gap: espacio.xs },
-  titulo: { fontSize: 26, fontWeight: '700', color: colores.principal },
+  titulo: { fontFamily: fuentes.tituloFuerte, fontSize: 26, color: colores.principal },
   subtitulo: { color: colores.textoSuave },
   aviso: {
     backgroundColor: '#e8f5ee',

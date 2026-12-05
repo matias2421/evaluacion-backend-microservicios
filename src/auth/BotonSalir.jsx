@@ -19,6 +19,8 @@ export default function BotonSalir() {
       <ModalConfirmacion
         visible={preguntando}
         titulo="Cerrar sesión"
+        textoConfirmar="Cerrar sesión"
+        peligroso={false}
         mensaje={`Se cerrará la sesión de ${cuenta?.correo ?? 'esta cuenta'} en este dispositivo.`}
         onCancelar={() => setPreguntando(false)}
         onConfirmar={async () => {

@@ -1,8 +1,13 @@
-# App móvil · Gestión de personal
+# Talento · El registro del personal de su empresa
 
-Aplicación en React Native (Expo) que consume el backend de microservicios de
-la evaluación: ingreso con correo y administración de personas, teléfonos,
-redes sociales y perfiles sociales.
+Aplicación en React Native (Expo) para que una empresa lleve el control de su
+gente: quién trabaja aquí, cómo contactarlo y dónde encontrarlo en redes.
+Se entra con correo verificado, con Google o con Facebook.
+
+El aspecto y el lenguaje de la app están definidos en
+[`design-system/talento/MASTER.md`](design-system/talento/MASTER.md): colores
+con el contraste medido, tipografía, estructura de pestañas y la regla de la
+que salen casi todos los textos — **la app no habla como la base de datos**.
 
 El backend vive en **este mismo repositorio**, en las ramas `srv-autenticacion`,
 `srv-gestion` y `srv-reportes`; su documentación está en la rama `main`. Los

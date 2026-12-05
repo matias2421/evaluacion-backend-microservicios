@@ -32,7 +32,7 @@ export default function ReporteModule() {
       <Tarjeta>
         <Text style={estilos.titulo}>Reporte de personal</Text>
         <Text style={estilos.parrafo}>
-          Un PDF con todas las personas activas: nombre completo, fecha de
+          Un PDF con todo el equipo activo: nombre completo, fecha de
           nacimiento, edad y ciudad, con sus teléfonos y sus perfiles en redes
           sociales. Quien no tenga unos u otros aparece igual, con la nota «Sin
           registros».

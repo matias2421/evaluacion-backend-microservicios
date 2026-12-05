@@ -150,7 +150,7 @@ export default function PerfilesModule() {
   const nombreRed = (perfil) =>
     perfil.redSocial?.nombre ?? porId(redes, perfil.redSocialId)?.nombre ?? `Red ${perfil.redSocialId}`;
 
-  if (cargando) return <Cargando texto="Cargando perfiles…" />;
+  if (cargando) return <Cargando texto="Cargando los perfiles…" />;
 
   const faltanDatos = personas.length === 0 || redes.length === 0;
 
@@ -163,7 +163,7 @@ export default function PerfilesModule() {
         refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} />}
         ListHeaderComponent={<AvisoError error={error} onReintentar={cargar} />}
         ListEmptyComponent={
-          error ? null : <Vacio texto="Todavía no hay perfiles registrados." />
+          error ? null : <Vacio texto="Nadie tiene todavía un perfil en una red. Use el botón + para asociar el primero." />
         }
         renderItem={({ item }) => (
           <Tarjeta>
@@ -187,7 +187,7 @@ export default function PerfilesModule() {
 
       <ModalFormulario
         visible={modalAbierto}
-        titulo={editando ? 'Editar perfil' : 'Nuevo perfil'}
+        titulo={editando ? 'Editar el perfil' : 'Asociar un perfil'}
         onCerrar={() => setModalAbierto(false)}
         onGuardar={guardar}
         guardando={guardando}
@@ -201,13 +201,13 @@ export default function PerfilesModule() {
         ) : (
           <>
             <Selector
-              etiqueta="Red social"
+              etiqueta="¿En qué red?"
               valor={formulario.redSocialId}
               onChange={escribir('redSocialId')}
               opciones={redes.map((red) => ({ valor: red.id, etiqueta: red.nombre }))}
             />
             <Selector
-              etiqueta="Persona"
+              etiqueta="¿De quién es?"
               valor={formulario.usuarioId}
               onChange={escribir('usuarioId')}
               opciones={personas.map((persona) => ({
@@ -231,7 +231,8 @@ export default function PerfilesModule() {
 
       <ModalConfirmacion
         visible={Boolean(porEliminar)}
-        titulo="Eliminar perfil"
+        titulo="Quitar el perfil"
+        textoConfirmar="Quitar"
         mensaje={
           porEliminar
             ? `Se eliminará el perfil de ${nombrePersona(porEliminar.usuarioId)} en ${nombreRed(porEliminar)}.`
@@ -247,7 +248,15 @@ export default function PerfilesModule() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
-  lista: { padding: espacio.md, paddingBottom: 96 },
+  // En un teléfono ocupa todo el ancho; en el navegador se queda en una
+  // columna legible en vez de estirar las tarjetas de lado a lado.
+  lista: {
+    padding: espacio.md,
+    paddingBottom: 96,
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+  },
   titulo: { fontSize: 16, fontWeight: '700', color: colores.texto },
   dato: { color: colores.texto, marginTop: espacio.xs },
   datoSuave: { color: colores.textoSuave, fontSize: 13, marginTop: espacio.xs },

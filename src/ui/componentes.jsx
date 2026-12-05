@@ -170,7 +170,23 @@ export function ModalFormulario({
   );
 }
 
-export function ModalConfirmacion({ visible, titulo, mensaje, onCancelar, onConfirmar, trabajando }) {
+/**
+ * Pregunta antes de una acción que no es trivial deshacer.
+ *
+ * El texto del botón que confirma lo pone quien lo usa: un diálogo que dice
+ * «Eliminar» para cerrar sesión asusta sin motivo. Y `peligroso` decide el
+ * color, porque no todo lo que se confirma es destructivo.
+ */
+export function ModalConfirmacion({
+  visible,
+  titulo,
+  mensaje,
+  onCancelar,
+  onConfirmar,
+  trabajando,
+  textoConfirmar = 'Confirmar',
+  peligroso = true,
+}) {
   return (
     <Modal visible={visible} animationType="fade" transparent onRequestClose={onCancelar}>
       <View style={estilos.fondoModal}>
@@ -179,7 +195,13 @@ export function ModalConfirmacion({ visible, titulo, mensaje, onCancelar, onConf
           <Text style={estilos.textoSuave}>{mensaje}</Text>
           <View style={estilos.pieModal}>
             <Boton titulo="Cancelar" variante="secundario" onPress={onCancelar} estilo={estilos.mitad} />
-            <Boton titulo="Eliminar" variante="peligro" onPress={onConfirmar} cargando={trabajando} estilo={estilos.mitad} />
+            <Boton
+              titulo={textoConfirmar}
+              variante={peligroso ? 'peligro' : 'principal'}
+              onPress={onConfirmar}
+              cargando={trabajando}
+              estilo={estilos.mitad}
+            />
           </View>
         </View>
       </View>

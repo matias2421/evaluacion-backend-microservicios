@@ -1,7 +1,8 @@
-// Personas: listado, alta, edición y borrado lógico.
+// Equipo: el personal de la empresa. Resumen arriba, lista debajo, y el alta,
+// la edición y la baja desde la misma pantalla.
 //
 // La edad y el estado los calcula el servidor, así que el formulario no los
-// pide ni los envía.
+// pide ni los envía. La baja es lógica: el registro se conserva.
 
 import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
@@ -21,8 +22,10 @@ import {
   Tarjeta,
   Vacio,
 } from '../ui/componentes';
-import { colores, espacio } from '../ui/tema';
+import { useSesion } from '../auth/SesionContext';
+import { colores, espacio, fuentes } from '../ui/tema';
 import { sinVacios } from '../utils/datos';
+import ResumenEquipo from './ResumenEquipo';
 
 const FORMULARIO_VACIO = {
   primerNombre: '',
@@ -34,6 +37,7 @@ const FORMULARIO_VACIO = {
 };
 
 export default function PersonasModule() {
+  const { cuenta } = useSesion();
   const [personas, setPersonas] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [refrescando, setRefrescando] = useState(false);
@@ -127,7 +131,7 @@ export default function PersonasModule() {
     }
   };
 
-  if (cargando) return <Cargando texto="Cargando personas…" />;
+  if (cargando) return <Cargando texto="Cargando el equipo…" />;
 
   return (
     <View style={estilos.pantalla}>
@@ -136,9 +140,16 @@ export default function PersonasModule() {
         keyExtractor={(persona) => String(persona.id)}
         contentContainerStyle={estilos.lista}
         refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} />}
-        ListHeaderComponent={<AvisoError error={error} onReintentar={cargar} />}
+        ListHeaderComponent={
+          <>
+            <AvisoError error={error} onReintentar={cargar} />
+            <ResumenEquipo personas={personas} nombre={cuenta?.nombre} />
+          </>
+        }
         ListEmptyComponent={
-          error ? null : <Vacio texto="Todavía no hay personas registradas." />
+          error ? null : (
+            <Vacio texto="Todavía no hay nadie en el equipo. Use el botón + para registrar a la primera persona." />
+          )
         }
         renderItem={({ item }) => (
           <Tarjeta>
@@ -155,7 +166,7 @@ export default function PersonasModule() {
                 <Text style={estilos.enlace}>Editar</Text>
               </Pressable>
               <Pressable onPress={() => setPorEliminar(item)} hitSlop={8}>
-                <Text style={estilos.enlacePeligro}>Eliminar</Text>
+                <Text style={estilos.enlacePeligro}>Dar de baja</Text>
               </Pressable>
             </View>
           </Tarjeta>
@@ -166,7 +177,7 @@ export default function PersonasModule() {
 
       <ModalFormulario
         visible={modalAbierto}
-        titulo={editando ? 'Editar persona' : 'Nueva persona'}
+        titulo={editando ? 'Editar los datos' : 'Registrar a alguien'}
         onCerrar={() => setModalAbierto(false)}
         onGuardar={guardar}
         guardando={guardando}
@@ -209,10 +220,11 @@ export default function PersonasModule() {
 
       <ModalConfirmacion
         visible={Boolean(porEliminar)}
-        titulo="Eliminar persona"
+        titulo="Dar de baja"
+        textoConfirmar="Dar de baja"
         mensaje={
           porEliminar
-            ? `${porEliminar.nombreCompleto} dejará de aparecer en los listados. El borrado es lógico: el registro se conserva en la base de datos.`
+            ? `${porEliminar.nombreCompleto} dejará de aparecer en el equipo. No se borra nada: el registro se conserva y la baja puede deshacerse desde la base de datos.`
             : ''
         }
         onCancelar={() => setPorEliminar(null)}
@@ -225,8 +237,16 @@ export default function PersonasModule() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
-  lista: { padding: espacio.md, paddingBottom: 96 },
-  nombre: { fontSize: 16, fontWeight: '700', color: colores.texto },
+  // En un teléfono ocupa todo el ancho; en el navegador se queda en una
+  // columna legible en vez de estirar las tarjetas de lado a lado.
+  lista: {
+    padding: espacio.md,
+    paddingBottom: 96,
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  nombre: { fontFamily: fuentes.titulo, fontSize: 16, color: colores.texto },
   dato: { color: colores.texto, marginTop: espacio.xs },
   datoSuave: { color: colores.textoSuave, fontSize: 13, marginTop: espacio.xs },
   acciones: { flexDirection: 'row', gap: espacio.lg, marginTop: espacio.sm },

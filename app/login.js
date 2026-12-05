@@ -18,7 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { direccionDeRetorno } from '../src/auth/oauth';
 import { useSesion } from '../src/auth/SesionContext';
 import { AvisoError, Boton, Campo } from '../src/ui/componentes';
-import { colores, espacio } from '../src/ui/tema';
+import { colores, DESCRIPCION_APP, espacio, fuentes, NOMBRE_APP } from '../src/ui/tema';
 
 export default function Login() {
   const router = useRouter();
@@ -72,10 +72,8 @@ export default function Login() {
       >
         <ScrollView contentContainerStyle={estilos.contenido}>
           <View style={estilos.encabezado}>
-            <Text style={estilos.titulo}>Gestión de personal</Text>
-            <Text style={estilos.subtitulo}>
-              Ingrese con la cuenta que verificó por correo
-            </Text>
+            <Text style={estilos.marca}>{NOMBRE_APP}</Text>
+            <Text style={estilos.subtitulo}>{DESCRIPCION_APP}</Text>
           </View>
 
           <AvisoError error={error} />
@@ -167,7 +165,12 @@ const estilos = StyleSheet.create({
     alignSelf: 'center',
   },
   encabezado: { marginBottom: espacio.lg, gap: espacio.xs },
-  titulo: { fontSize: 26, fontWeight: '700', color: colores.principal },
+  marca: {
+    fontFamily: fuentes.tituloFuerte,
+    fontSize: 34,
+    letterSpacing: -0.5,
+    color: colores.principal,
+  },
   subtitulo: { color: colores.textoSuave },
   pie: {
     marginTop: espacio.lg,

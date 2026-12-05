@@ -147,7 +147,7 @@ export default function TelefonosModule() {
         refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} />}
         ListHeaderComponent={<AvisoError error={error} onReintentar={cargar} />}
         ListEmptyComponent={
-          error ? null : <Vacio texto="Todavía no hay teléfonos registrados." />
+          error ? null : <Vacio texto="Nadie tiene un teléfono registrado todavía. Use el botón + para agregar el primero." />
         }
         renderItem={({ item }) => (
           <Tarjeta>
@@ -173,7 +173,7 @@ export default function TelefonosModule() {
 
       <ModalFormulario
         visible={modalAbierto}
-        titulo={editando ? 'Editar teléfono' : 'Nuevo teléfono'}
+        titulo={editando ? 'Editar el teléfono' : 'Agregar un teléfono'}
         onCerrar={() => setModalAbierto(false)}
         onGuardar={guardar}
         guardando={guardando}
@@ -212,7 +212,7 @@ export default function TelefonosModule() {
           </Text>
         ) : (
           <Selector
-            etiqueta="Persona"
+            etiqueta="¿De quién es?"
             valor={formulario.usuarioId}
             onChange={escribir('usuarioId')}
             opciones={personas.map((persona) => ({
@@ -225,8 +225,9 @@ export default function TelefonosModule() {
 
       <ModalConfirmacion
         visible={Boolean(porEliminar)}
-        titulo="Eliminar teléfono"
-        mensaje={porEliminar ? `Se eliminará ${porEliminar.numeroTelefono}.` : ''}
+        titulo="Quitar el teléfono"
+        textoConfirmar="Quitar"
+        mensaje={porEliminar ? `${porEliminar.numeroTelefono} dejará de aparecer entre los contactos del equipo.` : ''}
         onCancelar={() => setPorEliminar(null)}
         onConfirmar={confirmarEliminar}
         trabajando={eliminando}
@@ -237,7 +238,15 @@ export default function TelefonosModule() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
-  lista: { padding: espacio.md, paddingBottom: 96 },
+  // En un teléfono ocupa todo el ancho; en el navegador se queda en una
+  // columna legible en vez de estirar las tarjetas de lado a lado.
+  lista: {
+    padding: espacio.md,
+    paddingBottom: 96,
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+  },
   numero: { fontSize: 16, fontWeight: '700', color: colores.texto },
   dato: { color: colores.texto, marginTop: espacio.xs },
   datoSuave: { color: colores.textoSuave, fontSize: 13, marginTop: espacio.xs },

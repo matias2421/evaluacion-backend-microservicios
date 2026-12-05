@@ -107,7 +107,7 @@ export default function RedesModule() {
     }
   };
 
-  if (cargando) return <Cargando texto="Cargando redes sociales…" />;
+  if (cargando) return <Cargando texto="Cargando las redes…" />;
 
   return (
     <View style={estilos.pantalla}>
@@ -118,7 +118,7 @@ export default function RedesModule() {
         refreshControl={<RefreshControl refreshing={refrescando} onRefresh={refrescar} />}
         ListHeaderComponent={<AvisoError error={error} onReintentar={cargar} />}
         ListEmptyComponent={
-          error ? null : <Vacio texto="Todavía no hay redes sociales registradas." />
+          error ? null : <Vacio texto="La empresa todavía no registra ninguna red. Agregue las que use su equipo." />
         }
         renderItem={({ item }) => (
           <Tarjeta>
@@ -141,7 +141,7 @@ export default function RedesModule() {
 
       <ModalFormulario
         visible={modalAbierto}
-        titulo={editando ? 'Editar red social' : 'Nueva red social'}
+        titulo={editando ? 'Editar la red' : 'Agregar una red'}
         onCerrar={() => setModalAbierto(false)}
         onGuardar={guardar}
         guardando={guardando}
@@ -166,7 +166,8 @@ export default function RedesModule() {
 
       <ModalConfirmacion
         visible={Boolean(porEliminar)}
-        titulo="Eliminar red social"
+        titulo="Quitar la red"
+        textoConfirmar="Quitar"
         mensaje={
           porEliminar
             ? `Se eliminará ${porEliminar.nombre}. Si alguna persona tiene un perfil en esta red, el servidor lo impedirá.`
@@ -182,7 +183,15 @@ export default function RedesModule() {
 
 const estilos = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: colores.fondo },
-  lista: { padding: espacio.md, paddingBottom: 96 },
+  // En un teléfono ocupa todo el ancho; en el navegador se queda en una
+  // columna legible en vez de estirar las tarjetas de lado a lado.
+  lista: {
+    padding: espacio.md,
+    paddingBottom: 96,
+    maxWidth: 560,
+    width: '100%',
+    alignSelf: 'center',
+  },
   nombre: { fontSize: 16, fontWeight: '700', color: colores.texto },
   datoSuave: { color: colores.textoSuave, fontSize: 13, marginTop: espacio.xs },
   acciones: { flexDirection: 'row', gap: espacio.lg, marginTop: espacio.sm },
