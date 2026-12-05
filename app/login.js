@@ -4,6 +4,7 @@
 // clave es errada (el mismo mensaje en los dos casos, para no revelar si la
 // cuenta existe) y 403 cuando la cuenta todavía no está verificada.
 
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -20,6 +21,7 @@ import { AvisoError, Boton, Campo } from '../src/ui/componentes';
 import { colores, espacio } from '../src/ui/tema';
 
 export default function Login() {
+  const router = useRouter();
   const { iniciarSesion, iniciarSesionConProveedor } = useSesion();
 
   const [correo, setCorreo] = useState('');
@@ -101,6 +103,15 @@ export default function Login() {
           />
 
           <Boton titulo="Entrar" onPress={entrar} cargando={entrando} />
+
+          <View style={estilos.separacionBotones} />
+
+          <Boton
+            titulo="Crear una cuenta"
+            variante="secundario"
+            onPress={() => router.push('/registro')}
+            deshabilitado={entrando || Boolean(entrandoCon)}
+          />
 
           <View style={estilos.separador}>
             <View style={estilos.linea} />

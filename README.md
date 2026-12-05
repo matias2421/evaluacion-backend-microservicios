@@ -14,6 +14,8 @@ solo la app.
 | Pantalla | Qué permite |
 |---|---|
 | Ingreso | Entrar con un correo verificado, con **Google** o con **Facebook**. El JWT se guarda en el dispositivo y la sesión sobrevive al cierre de la app |
+| Registro | Crear la cuenta, recibir el código por correo, verificarla o pedir otro código. Al verificar entra sola, sin volver a pedir la contraseña |
+| Reporte | Descargar en PDF el listado de personas activas con sus teléfonos y perfiles |
 | Personas | Listar, crear, editar y eliminar (borrado lógico). La edad la calcula el servidor |
 | Teléfonos | Listar, crear, editar y eliminar. Tipo entre Celular, Fijo, Trabajo u Otro |
 | Redes sociales | Listar, crear, editar y eliminar. El servidor impide borrar una red con perfiles |
@@ -90,7 +92,9 @@ mientras la app corre en modo desarrollo, para no tener que adivinarla. El
 app/                      rutas (Expo Router: cada archivo es una pantalla)
 ├── _layout.js            sesión + portero de navegación
 ├── login.js              ingreso por correo
-└── (tabs)/               las cuatro pestañas
+├── registro.js           crear la cuenta y verificarla (dos pasos, una pantalla)
+├── auth.js               vuelta del navegador tras Google o Facebook
+└── (tabs)/               las cinco pestañas
 src/
 ├── api/                  una función por endpoint, sobre dos instancias de axios
 ├── auth/                 contexto de sesión, portero y botón de salir
@@ -106,5 +110,6 @@ errores del backend —que llegan como `{ error, detalles }`— a un objeto
 
 ## Lo que falta
 
-- **Descarga del reporte PDF** desde el servicio de reportes.
-- **Registro y verificación** de cuentas nuevas desde la app.
+- **Pantalla de perfil.** El servicio ofrece `GET /api/auth/perfil`, pero la
+  app no lo usa: muestra los datos de la cuenta que vinieron con el ingreso.
+- **Recuperar la contraseña.** El backend todavía no tiene ese flujo.
