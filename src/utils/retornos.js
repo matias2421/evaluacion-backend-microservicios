@@ -74,9 +74,32 @@ function retornoDeState(state) {
   }
 }
 
+/** ¿Es un enlace profundo de una app (appmovil://, exp://) y no una web? */
+function esEnlaceProfundo(url) {
+  try {
+    return !['http:', 'https:'].includes(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Comprueba una dirección completa de vuelta, con sus parámetros.
+ *
+ * Es la que llega a la página puente, así que puede venir manipulada: se
+ * valida la parte de antes del `?` contra la misma lista de siempre.
+ */
+function destinoPermitido(url) {
+  if (typeof url !== 'string') return null;
+  const base = url.split('?')[0];
+  return retornoPermitido(base) ? url : null;
+}
+
 module.exports = {
   retornoPermitido,
   guardarEnState,
   parteAleatoria,
   retornoDeState,
+  esEnlaceProfundo,
+  destinoPermitido,
 };

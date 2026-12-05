@@ -1,6 +1,6 @@
 'use strict';
 
-const { APP_REDIRECT_URL, JWT_EXPIRES_IN } = require('../config/environment');
+const { APP_REDIRECT_URL, JWT_EXPIRES_IN, PUBLIC_URL } = require('../config/environment');
 const {
   validarRegistro,
   validarLogin,
@@ -10,7 +10,7 @@ const {
   validarCodigoOAuth,
 } = require('../utils/validators');
 const { ErrorHttp } = require('../utils/errores');
-const { retornoDeState } = require('../utils/retornos');
+const { destinoPermitido, esEnlaceProfundo, retornoDeState } = require('../utils/retornos');
 const { escaparHtml, paginaHtml } = require('../utils/html');
 
 // Facebook puede llamar al callback varias veces seguidas con el mismo
@@ -150,13 +150,29 @@ class AuthController {
     const repetido = clave && callbacksEnCurso.get(clave);
     if (repetido) {
       console.log(`[OAuth ${proveedor}] callback repetido: se reutiliza el resultado del primero`);
-      return res.redirect(302, await repetido.promesa);
+      return res.redirect(302, this.#porDondeVolver(await repetido.promesa));
     }
 
     const promesa = this.#resolverCallback(proveedor, req.query);
     if (clave) callbacksEnCurso.set(clave, { promesa, expira: Date.now() + VENTANA_REPETIDOS_MS });
-    res.redirect(302, await promesa);
+    res.redirect(302, this.#porDondeVolver(await promesa));
   };
+
+  /**
+   * Chrome no sigue una redirección del servidor hacia un esquema propio
+   * (`exp://`, `appmovil://`): se queda cargando, sin error y sin volver a la
+   * app. Por eso, cuando la vuelta es un enlace profundo, no se redirige a
+   * él directamente: se manda a una página normal `https` de este servicio
+   * que sí puede abrirlo, y que además tiene un botón por si el salto
+   * automático tampoco funciona.
+   *
+   * Para una vuelta `http`/`https` —la página de prueba, o la app en el
+   * navegador— no cambia nada: se redirige igual que antes.
+   */
+  #porDondeVolver(destino) {
+    if (!esEnlaceProfundo(destino)) return destino;
+    return `${PUBLIC_URL}/api/auth/oauth/volver?destino=${encodeURIComponent(destino)}`;
+  }
 
   /** Completa el flujo y devuelve la dirección de retorno (nunca lanza) */
   async #resolverCallback(proveedor, query) {
@@ -329,6 +345,43 @@ class AuthController {
 
         document.getElementById('btnLogin').addEventListener('click', (e) =>
           llamar('/login', { correo: dato('correo'), password: dato('password') }, e.target));
+      </script>`,
+    }));
+  };
+
+  /**
+   * Página puente: la ve quien vuelve a una app, un instante, mientras el
+   * teléfono cambia del navegador a la app. Intenta el salto sola y, si el
+   * navegador no la deja, deja el botón a la vista. El código de un solo uso
+   * viaja en `destino` igual que viajaría en la redirección directa.
+   */
+  paginaVolver = (req, res) => {
+    const destino = destinoPermitido(req.query.destino);
+
+    if (!destino) {
+      return res.status(400).send(paginaHtml({
+        titulo: 'Dirección de vuelta no válida',
+        contenido: `<h1 class="error">No se puede volver a esa dirección</h1>
+          <p>La dirección de vuelta no está entre las permitidas por este
+             servicio.</p>`,
+      }));
+    }
+
+    const seguro = escaparHtml(destino);
+    res.status(200).send(paginaHtml({
+      titulo: 'Volviendo a la app',
+      contenido: `<h1 class="ok">Ingreso correcto</h1>
+        <p>Volviendo a la aplicación…</p>
+        <p><a id="volver" href="${seguro}"><button type="button">Abrir la aplicación</button></a></p>
+        <p class="nota">Si no vuelve sola, toque el botón. Puede cerrar esta
+           pestaña cuando la app se abra.</p>`,
+      script: `<script>
+        // Algunos navegadores sólo abren un esquema propio si el salto nace
+        // de la página, no de una redirección del servidor; y otros sólo si
+        // lo toca la persona. Se intenta lo primero y queda lo segundo.
+        setTimeout(function () {
+          window.location.href = document.getElementById('volver').href;
+        }, 100);
       </script>`,
     }));
   };

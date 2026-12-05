@@ -23,6 +23,7 @@ function crearRutasAuth(controlador) {
   router.get('/facebook/callback', controlador.callbackOAuth('facebook'));
   router.post('/oauth/token', controlador.oauthToken);
   router.get('/oauth/resultado', controlador.oauthResultado);
+  router.get('/oauth/volver', controlador.paginaVolver);
 
   // Sesión
   router.get('/perfil', autenticar, controlador.perfil);
