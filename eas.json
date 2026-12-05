@@ -1,0 +1,41 @@
+{
+  "cli": {
+    "version": ">= 5.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "android": {
+        "buildType": "apk"
+      },
+      "distribution": "internal",
+      "env": {
+        "EXPO_PUBLIC_AUTH_URL": "https://matias2421-srv-autenticacion.onrender.com",
+        "EXPO_PUBLIC_GESTION_URL": "https://matias2421-srv-gestion.onrender.com",
+        "EXPO_PUBLIC_REPORTES_URL": "https://matias2421-srv-reportes.onrender.com"
+      }
+    },
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_AUTH_URL": "https://matias2421-srv-autenticacion.onrender.com",
+        "EXPO_PUBLIC_GESTION_URL": "https://matias2421-srv-gestion.onrender.com",
+        "EXPO_PUBLIC_REPORTES_URL": "https://matias2421-srv-reportes.onrender.com"
+      }
+    },
+    "production": {
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_AUTH_URL": "https://matias2421-srv-autenticacion.onrender.com",
+        "EXPO_PUBLIC_GESTION_URL": "https://matias2421-srv-gestion.onrender.com",
+        "EXPO_PUBLIC_REPORTES_URL": "https://matias2421-srv-reportes.onrender.com"
+      }
+    }
+  }
+}
