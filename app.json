@@ -28,6 +28,17 @@
       "expo-web-browser",
       "expo-sharing"
     ],
-    "scheme": "appmovil"
+    "scheme": "appmovil",
+    "owner": "matias2421",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9dafd874-2e1a-4e2d-a7c4-d31f595a49c6"
+      }
+    }
   }
 }
