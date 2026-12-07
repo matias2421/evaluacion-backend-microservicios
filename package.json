@@ -27,7 +27,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:web": "node -e \"process.env.EXPO_BASE_URL='/evaluacion-backend-microservicios';require('child_process').execSync('npx expo export --platform web',{stdio:'inherit',env:process.env})\""
   },
   "private": true
 }
