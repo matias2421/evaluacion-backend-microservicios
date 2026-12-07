@@ -15,6 +15,7 @@
 
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 import { direcciones } from '../api/cliente';
 
 /**
@@ -27,6 +28,16 @@ import { direcciones } from '../api/cliente';
  * su `APP_REDIRECT_URL` y la app no recibe nada.
  */
 export function direccionDeRetorno() {
+  // En navegador no sirve Linking.createURL: devuelve siempre la raíz del
+  // dominio, y el sitio publicado vive bajo /<nombre-del-repositorio>. Eso
+  // mandaba al proveedor a volver a una dirección que no existe.
+  //
+  // Resolver 'auth' contra la dirección actual sí respeta la carpeta en la
+  // que esté la app, se publique donde se publique.
+  if (Platform.OS === 'web') {
+    return new URL('auth', window.location.href).toString();
+  }
+
   return Linking.createURL('auth');
 }
 
