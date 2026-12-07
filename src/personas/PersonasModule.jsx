@@ -12,6 +12,8 @@ import {
   eliminarPersona,
   listarPersonas,
 } from '../api/personas';
+import { crearPerfil } from '../api/perfiles';
+import { listarRedes } from '../api/redes';
 import {
   AvisoError,
   BotonFlotante,
@@ -19,6 +21,7 @@ import {
   Campo,
   ModalConfirmacion,
   ModalFormulario,
+  Selector,
   Tarjeta,
   Vacio,
 } from '../ui/componentes';
@@ -34,11 +37,21 @@ const FORMULARIO_VACIO = {
   segundoApellido: '',
   fechaNacimiento: '',
   ciudadDomicilio: '',
+  // Sólo al registrar a alguien nuevo: su perfil en una red, de una vez.
+  // No se mandan al servicio de personas; van en una segunda llamada.
+  redSocialId: null,
+  urlPerfil: '',
 };
+
+/** Los campos que entiende el servicio de personas, sin los del perfil. */
+function soloDatosDePersona({ redSocialId, urlPerfil, ...persona }) {
+  return persona;
+}
 
 export default function PersonasModule() {
   const { cuenta } = useSesion();
   const [personas, setPersonas] = useState([]);
+  const [redes, setRedes] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [refrescando, setRefrescando] = useState(false);
   const [error, setError] = useState(null);
@@ -55,7 +68,14 @@ export default function PersonasModule() {
   const cargar = useCallback(async () => {
     setError(null);
     try {
-      setPersonas(await listarPersonas());
+      // Las redes se piden a la vez porque el alta ofrece elegir una. Si esa
+      // consulta falla, el alta sigue funcionando: sólo se queda sin la lista.
+      const [gente, catalogo] = await Promise.all([
+        listarPersonas(),
+        listarRedes().catch(() => []),
+      ]);
+      setPersonas(gente);
+      setRedes(catalogo);
     } catch (fallo) {
       setError(fallo);
     }
@@ -100,15 +120,51 @@ export default function PersonasModule() {
 
   const guardar = async () => {
     setErrorModal(null);
+
+    const quiereRed = !editando && formulario.redSocialId !== null;
+    if (quiereRed && formulario.urlPerfil.trim() === '') {
+      setErrorModal({
+        message: 'Escriba la dirección del perfil, o quite la red elegida.',
+        detalles: [],
+      });
+      return;
+    }
+
     setGuardando(true);
     try {
-      const datos = sinVacios(formulario);
+      const datos = sinVacios(soloDatosDePersona(formulario));
+
       if (editando) {
         await actualizarPersona(editando.id, datos);
-      } else {
-        await crearPersona(datos);
+        setModalAbierto(false);
+        await cargar();
+        return;
       }
+
+      const persona = await crearPersona(datos);
       setModalAbierto(false);
+
+      // El perfil va aparte, en el segundo recurso. Si falla, la persona ya
+      // quedó registrada: se dice con todas las letras en vez de dejar
+      // creer que no se guardó nada.
+      if (quiereRed) {
+        try {
+          await crearPerfil({
+            redSocialId: formulario.redSocialId,
+            usuarioId: persona.id,
+            urlPerfil: formulario.urlPerfil.trim(),
+          });
+        } catch (falloPerfil) {
+          setError({
+            message:
+              `${persona.nombreCompleto} quedó registrado, pero su perfil no: ` +
+              falloPerfil.message,
+            detalles: falloPerfil.detalles ?? [],
+            textoDetalles: falloPerfil.textoDetalles,
+          });
+        }
+      }
+
       await cargar();
     } catch (fallo) {
       setErrorModal(fallo);
@@ -216,6 +272,47 @@ export default function PersonasModule() {
           value={formulario.ciudadDomicilio}
           onChangeText={escribir('ciudadDomicilio')}
         />
+
+        {editando ? null : (
+          <>
+            {redes.length === 0 ? (
+              <Text style={estilos.aviso}>
+                Para agregar aquí mismo su perfil en una red, registre antes
+                alguna en la pestaña Redes.
+              </Text>
+            ) : (
+              <>
+                <Selector
+                  etiqueta="¿Está en alguna red? (opcional)"
+                  valor={formulario.redSocialId}
+                  onChange={(valor) =>
+                    setFormulario((actual) => ({
+                      ...actual,
+                      // Volver a tocar la red elegida la quita.
+                      redSocialId: actual.redSocialId === valor ? null : valor,
+                    }))
+                  }
+                  opciones={redes.map((red) => ({
+                    valor: red.id,
+                    etiqueta: red.nombre,
+                  }))}
+                />
+
+                {formulario.redSocialId === null ? null : (
+                  <Campo
+                    etiqueta="Dirección del perfil"
+                    value={formulario.urlPerfil}
+                    onChangeText={escribir('urlPerfil')}
+                    placeholder="https://instagram.com/su.usuario"
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                    inputMode="url"
+                  />
+                )}
+              </>
+            )}
+          </>
+        )}
       </ModalFormulario>
 
       <ModalConfirmacion
@@ -252,4 +349,10 @@ const estilos = StyleSheet.create({
   acciones: { flexDirection: 'row', gap: espacio.lg, marginTop: espacio.sm },
   enlace: { color: colores.principal, fontWeight: '600' },
   enlacePeligro: { color: colores.peligro, fontWeight: '600' },
+  aviso: {
+    color: colores.textoSuave,
+    fontSize: 13,
+    lineHeight: 18,
+    marginBottom: espacio.md,
+  },
 });
